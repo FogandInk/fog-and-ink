@@ -196,6 +196,9 @@
     for(const [value,mark] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(rest>=value){roman+=mark;rest-=value;}
     return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman+'.</span>'+titleHTML;
   }
-  const api={NAMES,pieces,pageHTML,frameStyle,chapterTitleStyle,chapterLabelHTML};
+  /* Pages whose header already ends on a rule (the model table or notes) don't
+     need the story's own opening rule when no character cards sit in between. */
+  const closesWithRule=draft=>['news','journey','diary'].includes(draft.layoutType)&&hasModels(draft);
+  const api={NAMES,pieces,pageHTML,frameStyle,chapterTitleStyle,chapterLabelHTML,closesWithRule};
   root.FogLayoutsB=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
