@@ -66,12 +66,18 @@
     const tags=tagsOf(draft);
     return '<div style="margin:'+margin+';text-align:'+align+';">'+(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:0 0 10px;'+caps(10,t.muted,'overflow-wrap:anywhere;')+'">'+lines(draft.storyLabel)+'</div>':'')+'<div'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.35;letter-spacing:-1px;margin:0;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:12px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.85;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:12px 0 0;'+caps(10,t.muted,'letter-spacing:1px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;·&nbsp; ')+'</div>':'')+'</div>';
   }
-  const framed=(image,draft,t,margin='24px 0 0')=>image?'<div style="margin:'+margin+';'+(draft.bPhotoFrame===false?'padding:0;border:0;':'padding:4px;border:3px double '+t.line+';')+'">'+cover(image,draft)+'</div>':'';
-  function columns(draft,t,o,margin='26px 0 10px'){
+  const framed=(image,draft,t,margin='24px 0 0')=>image?'<div style="margin:'+margin+';'+(draft.bPhotoFrame===true?'padding:4px;border:1px solid '+t.line+';':'padding:0;border:0;')+'">'+cover(image,draft)+'</div>':'';
+  function columns(draft,t,o,margin='26px 0 10px',plain=false){
     if(!hasModels(draft))return '';
+    if(plain)return table(modelRows(draft).map(([label,value,key])=>cell('<div style="font-family:Arial,sans-serif;font-size:11px;font-weight:bold;line-height:1.9;color:'+t.accent+';white-space:nowrap;">'+label+'</div><div'+field(o,key)+' style="font-family:Arial,sans-serif;font-size:11px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(String(value||'').trim()||'—')+'</div>','width:33.333%;padding:0 8px;text-align:center;')),'margin:'+margin+';border-top:1px solid '+t.line+';border-bottom:1px solid '+t.line+';padding:14px 0;');
     return table(modelRows(draft).map(([label,value,key],index)=>cell('<div style="'+caps(9,t.accent)+'">'+label.toUpperCase()+'</div><div'+field(o,key)+' style="margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(String(value||'').trim()||'—')+'</div>','width:33.333%;padding:10px 10px;text-align:center;'+(index?'border-left:1px solid '+t.line+';':''))),'margin:'+margin+';border-top:1px solid '+t.line+';border-bottom:1px solid '+t.line+';');
   }
   function finis(draft,t,o,word){
+    if(word.includes('{LINK}')){
+      const name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
+      const link='<a href="'+HOME+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><span style="'+caps(10,t.accent,'letter-spacing:4px;')+'">FOG &amp; INK</span></a>';
+      return '<div style="margin:38px 0 0;text-align:center;">'+double(t,'0 0 14px')+'<div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">'+word.replace('{LINK}',link)+'</div>'+(name||o.preview?'<div'+field(o,'authorName')+' style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:10px;letter-spacing:.5px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+(name?'AUTHOR · '+esc(name):'')+'</div>':'')+'</div>';
+    }
     return '<div style="margin:38px 0 0;text-align:center;">'+double(t,'0 0 14px')+'<div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">'+word+'</div><div style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:10px;letter-spacing:.5px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+credit(draft,t,o,t.muted)+'</div></div>';
   }
   const metaParts=(draft,o,issuePrefix)=>[['issue',has(draft.issue)?issuePrefix+lines(draft.issue):''],['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v).map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>');
@@ -90,8 +96,8 @@
       cell('EVENING EDITION','width:33.334%;text-align:center;padding:7px 0;'+caps(10,t.ink)),
       cell('<span'+field(o,'date')+'>'+(has(draft.date)?lines(draft.date):'&nbsp;')+'</span>','width:33.333%;text-align:right;padding:7px 0;'+caps(10,t.ink,'letter-spacing:1px;overflow-wrap:anywhere;'))
     ])+hair(t,'0');
-    const top=ears+masthead+dateline+VIDEO_SLOT+headline(draft,t,o,'center','28px 0 0')+fleuron(t)+framed(image,draft,t)+columns(draft,t,o);
-    return {frame:PLAIN,top,footer:finis(draft,t,o,'PRINTED &amp; PUBLISHED BY FOG &amp; INK'),
+    const top=ears+masthead+dateline+VIDEO_SLOT+headline(draft,t,o,'center','28px 0 0')+fleuron(t)+framed(image,draft,t)+columns(draft,t,o,'26px 0 10px',true);
+    return {frame:PLAIN,top,footer:finis(draft,t,o,'PRINTED &amp; PUBLISHED BY {LINK}'),
       chapter:'font-family:'+titleFont(draft)+';font-size:22px;font-weight:600;font-style:normal;line-height:1.5;letter-spacing:.3px;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
@@ -99,22 +105,21 @@
   function music(draft,t,image,o){
     const ms=L().mastheadSettings(draft),meta=metaParts(draft,o,'No. '),p=L().musicPanelTheme(t,draft),tags=tagsOf(draft);
     const header='<div style="text-align:center;'+caps(10,t.muted,'letter-spacing:4px;')+'">THE LISTENING ROOM</div><div'+field(o,'paperName')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+motto(t,'An Evening&#39;s Recital of Words &amp; Music')+double(t,'12px 0 0')+(meta.length?'<div style="padding:7px 0;text-align:center;'+caps(10,t.ink,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+meta.join(' &nbsp;·&nbsp; ')+'</div>'+hair(t,'0'):'');
-    const pad=18,inner=contentWidth(draft)-2*(pad+3),artWidth=Math.min(260,Math.round(inner*.4));
-    const art=image?'<div style="padding:4px;border:1px solid '+p.line+';">'+cover(image,{...draft,musicCoverRounded:false})+'</div>':'';
+    const pad=22,inner=contentWidth(draft)-2*pad,artWidth=Math.min(250,Math.round(inner*.38)),soft=draft.musicCoverRounded!==false;
+    const art=cover(image,draft);
     const rule=(width,size,color)=>cell(spacer('display:block;height:0;margin:0;padding:0;border:0;border-top:'+size+'px solid '+color+';'),'width:'+width+';vertical-align:middle;');
-    const track='<div style="'+caps(9,p.accent,'letter-spacing:3px;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'NOW PLAYING')+'</div>'
-      +'<div'+field(o,'title')+' style="margin:8px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.25;letter-spacing:-1px;color:'+p.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
-      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.7;color:'+p.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
-      +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;'+caps(9,p.muted,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;·&nbsp; ')+'</div>':'')
-      +table([rule('42%',2,p.accent),cell('&#9670;','width:1%;padding:0 3px;vertical-align:middle;font-family:'+LATIN_SERIF+';font-size:9px;line-height:1;color:'+p.accent+';'),rule('57%',1,p.line)],'margin:20px 0 0;')
-      +table([cell('<span'+field(o,'chapter')+'>'+(has(draft.chapter)?lines(draft.chapter):'&nbsp;')+'</span>','text-align:left;padding:6px 10px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.6;color:'+p.muted+';overflow-wrap:anywhere;'),cell('SIDE A','width:1%;white-space:nowrap;text-align:right;padding:6px 0 0;'+caps(9,p.muted))]);
-    const album='<div style="margin:26px 0 0;padding:'+(pad-8)+'px '+pad+'px;border:3px double '+t.line+';background-color:'+p.bg+';color:'+p.ink+';">'+besides(art,track,artWidth,true,inner,'0')+'</div>';
-    const numerals=['I.','II.','III.'];
-    const list=hasModels(draft)?'<div style="margin:22px 0 10px;">'+'<div style="padding:0 0 6px;border:0;border-bottom:1px solid '+t.line+';'+caps(9,t.muted,'letter-spacing:3px;')+'">ORDER OF PERFORMANCE</div>'+modelRows(draft).map(([label,value,key],index)=>table([
-      cell(numerals[index],'width:34px;padding:8px 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;line-height:1.7;color:'+t.accent+';'),
-      cell(label,'width:30%;padding:8px 10px 8px 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.7;color:'+t.muted+';'),
-      cell('<span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span>','padding:8px 0;text-align:right;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;')
-    ],'border-bottom:1px solid '+t.line+';')).join('')+'</div>':'';
+    const track=(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.6;color:'+p.accent+';overflow-wrap:anywhere;">'+lines(draft.storyLabel)+'</div>':'')
+      +'<div'+field(o,'title')+' style="margin:6px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.25;letter-spacing:-.8px;color:'+p.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
+      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.7;color:'+p.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
+      +(tags.length?'<div'+field(o,'tags')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.7;color:'+p.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp;')+'</div>':'')
+      +table([rule('38%',2,p.accent),cell('&#9679;','width:1%;padding:0 2px;vertical-align:middle;font-family:Arial,sans-serif;font-size:10px;line-height:1;color:'+p.accent+';'),rule('61%',1,p.line)],'margin:18px 0 0;')
+      +table([cell('<span'+field(o,'chapter')+'>'+(has(draft.chapter)?lines(draft.chapter):'&nbsp;')+'</span>','text-align:left;padding:6px 10px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.6;color:'+p.muted+';overflow-wrap:anywhere;'),cell('&#9834;','width:1%;white-space:nowrap;text-align:right;padding:6px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.6;color:'+p.accent+';')]);
+    const album='<div style="margin:26px 0 0;padding:'+(pad-8)+'px '+pad+'px;border:0;border-radius:'+(soft?18:0)+'px;background-color:'+p.bg+';color:'+p.ink+';">'+besides(art,track,artWidth,true,inner,'0')+'</div>';
+    const list=hasModels(draft)?'<div style="margin:16px 0 10px;">'+fleuron(t,'&#9834;','0 0 8px')+modelRows(draft).map(([label,value,key],index)=>table([
+      cell(String(index+1).padStart(2,'0'),'width:30px;padding:5px 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.7;color:'+t.accent+';'),
+      cell(label,'width:30%;padding:5px 10px 5px 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.7;color:'+t.muted+';'),
+      cell('<span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span>','padding:5px 0;text-align:right;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;')
+    ])).join('')+'</div>':'';
     return {frame:PLAIN,top:header+VIDEO_SLOT+album+list,footer:finis(draft,t,o,'THE RECITAL ENDS'),
       chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:400;font-style:italic;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
@@ -139,7 +144,7 @@
   function cinema(draft,t,image,o){
     const ms=L().mastheadSettings(draft),align=['left','center','right'].includes(draft.cinemaMastheadAlign)?draft.cinemaMastheadAlign:'center',poster=L().cinemaPosterSize(draft),meta=metaParts(draft,o,'PROGRAMME No. '),tags=tagsOf(draft);
     const header='<div style="text-align:'+align+';'+caps(10,t.muted,'letter-spacing:4px;')+'">THE PRIVATE SCREENING</div><div'+field(o,'paperName')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:1px;line-height:'+ms.mastheadLineHeight+';text-align:'+align+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+double(t,'14px 0 0')+(meta.length?'<div style="padding:7px 0;text-align:center;'+caps(10,t.ink,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+meta.join(' &nbsp;·&nbsp; ')+'</div>'+hair(t,'0'):'');
-    const art=image?'<div style="padding:4px;border:3px double '+t.line+';">'+cover(image,draft)+'</div>':'';
+    const art=cover(image,draft);
     const credits=hasModels(draft)?'<div style="margin:18px 0 0;padding:10px 0 0;border:0;border-top:1px solid '+t.line+';">'+modelRows(draft).map(([label,value,key])=>'<div style="margin:0;padding:1px 0;font-family:'+LATIN_SERIF+';font-size:12px;line-height:1.75;color:'+t.ink+';overflow-wrap:anywhere;"><span style="font-style:italic;color:'+t.muted+';">'+label+' :</span> <span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span></div>').join('')+'</div>':'';
     const track='<div style="'+caps(9,t.accent,'letter-spacing:3px;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'NOW SHOWING')+'</div>'
       +'<div'+field(o,'title')+' style="margin:10px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.2;letter-spacing:-1px;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
@@ -147,7 +152,7 @@
       +(tags.length?'<div'+field(o,'tags')+' style="margin:12px 0 0;'+caps(9,t.ink,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;<span style="color:'+t.accent+';">&#10022;</span>&nbsp; ')+'</div>':'')
       +(has(draft.filmSynopsis)?'<div'+field(o,'filmSynopsis')+' style="margin:14px 0 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.filmSynopsis)+'</div>':'')
       +credits;
-    const hero=besides(art,track,poster.width+14,draft.cinemaPosterSide==='left',contentWidth(draft),'28px 0 22px');
+    const hero=besides(art,track,poster.width,draft.cinemaPosterSide==='left',contentWidth(draft),'28px 0 22px');
     return {frame:PLAIN,top:header+VIDEO_SLOT+hero,footer:finis(draft,t,o,'FINIS'),
       chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:normal;line-height:1.6;letter-spacing:.5px;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
