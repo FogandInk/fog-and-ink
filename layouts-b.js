@@ -210,7 +210,7 @@
       cell('<div style="'+caps(8,t.muted)+'">No.</div><div style="font-family:'+LATIN_SERIF+';font-size:20px;line-height:1.4;color:'+t.accent+';overflow-wrap:anywhere;">'+mark+'</div>','width:70px;padding:12px;border-right:1px solid '+t.line+';text-align:center;vertical-align:middle;'),
       cell(rows||row('Classification','—'),'padding:10px 16px;vertical-align:middle;')
     ],'margin:20px 0 10px;border:1px solid '+t.line+';');
-    return {frame:PLAIN,top:header+plateLine+VIDEO_SLOT+framed(image,draft,t,'10px 0 0')+caption+card,footer:finis(draft,t,o,'END OF THE CATALOGUE'),
+    return {frame:PLAIN,top:header+plateLine+VIDEO_SLOT+framed(image,draft,t,'18px 0 0')+caption+card,footer:finis(draft,t,o,'END OF THE CATALOGUE'),
       chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:400;font-style:italic;line-height:1.6;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
