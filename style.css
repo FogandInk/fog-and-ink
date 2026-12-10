@@ -180,3 +180,6 @@ label[for="main-model"],label[for="secondary-model"],label[for="prompt"]{font-we
 .journey-layout .paper-fold>summary::marker{color:var(--paper-accent)}
 
 .character-editor>summary .character-editor-title{flex:1;min-width:0}.character-editor-actions{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}.character-editor>summary .character-editor-actions button{min-height:28px;padding:3px 6px}.character-editor-actions [data-character-move]{min-width:28px;font-size:13px}
+/* Group B replaces the masthead, headline and footer with its own markup (layouts-b.js). */
+.newspaper.group-b :is(.paper-header,#hero,#film-synopsis-view,#diary-subtitle-row,#subtitle-view,#tags-view,#model-info,#journey-companions,#journey-entries,.paper-footer){display:none!important}
+.newspaper.group-b{background-image:none}
