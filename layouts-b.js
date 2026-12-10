@@ -189,13 +189,13 @@
     const where=[['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v).map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>');
     const header='<div style="text-align:center;'+caps(10,t.muted,'letter-spacing:4px;')+'">A DESCRIPTIVE CATALOGUE OF</div>'
       +'<div'+field(o,'paperName')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:italic;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'
-      +(where.length?'<div style="margin:4px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">Specimens Collected at '+where.join(', ')+'</div>':'')
+      +(where.length?'<div style="margin:4px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.8;letter-spacing:.6px;word-spacing:2px;color:'+t.muted+';overflow-wrap:anywhere;">Specimens Collected at '+where.join(', ')+'</div>':'')
       +fleuron(t,'&#10087;','14px 0 0');
     const plateLine='<div style="margin:22px 0 0;text-align:center;'+caps(11,t.ink,'letter-spacing:5px;overflow-wrap:anywhere;')+'">PLATE <span'+field(o,'issue')+'>'+mark+'</span>.</div>'
       +(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:2px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:2px;overflow-wrap:anywhere;')+'">'+lines(draft.storyLabel)+'</div>':'');
-    const caption='<div style="margin:'+(image?'10px':'14px')+' 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:14px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+(image?'Fig. 1 — ':'')
-      +'<span'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+Math.round(num(draft.titleSize,20,160,48)/3+4)+'px;font-weight:600;font-style:normal;color:'+t.ink+';">'+lines(draft.title||'제목 없는 이야기')+'</span>'
-      +(has(draft.subtitle)||o.preview?'<span>, </span><span'+field(o,'subtitle')+'>'+lines(draft.subtitle)+'</span>':'')+'.</div>';
+    const caption='<div style="margin:'+(image?'10px':'14px')+' 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:14px;font-style:italic;line-height:1.8;letter-spacing:.5px;word-spacing:2px;color:'+t.muted+';overflow-wrap:anywhere;">'+(image?'Fig. 1&nbsp; —&nbsp; ':'')
+      +'<span'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+Math.round(num(draft.titleSize,20,160,48)/3+4)+'px;font-weight:600;font-style:normal;letter-spacing:.4px;color:'+t.ink+';">'+lines(draft.title||'제목 없는 이야기')+'</span>'
+      +(has(draft.subtitle)||o.preview?'<span>,&nbsp; </span><span'+field(o,'subtitle')+'>'+lines(draft.subtitle)+'</span>':'')+(/[.!?…。]\s*$/.test(String(draft.subtitle||draft.title||''))?'':'.')+'</div>';
     const tags=tagsOf(draft),row=(label,content)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;"><span style="font-style:italic;color:'+t.muted+';">'+label+' —</span> '+content+'</div>';
     const name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
     const modelPairs=[['mainModel',draft.mainModel],['secondaryModel',draft.secondaryModel]],models=modelPairs.filter(([,v])=>has(v)).map(([key,value])=>'<span'+field(o,key)+'>'+lines(String(value).trim())+'</span>');
