@@ -426,7 +426,7 @@ function renderMusicLayout(t){
 
 function renderDiaryLayout(t){
   const diary=draft.layoutType==='diary',sheet=$('newspaper'),s=FogLogic.diaryStyles(t,draft),spacing=FogLogic.characterContentSpacing(draft);
-  $('diary-photo-settings').hidden=!diary;$('diary-photo-color-settings').hidden=draft.diaryPhotoColorRole!=='custom';$('diary-photo-color-hex').value=draft.diaryPhotoColor.toUpperCase();sheet.classList.toggle('diary-layout',diary);document.querySelector('.paper-footer').hidden=false;
+  $('diary-photo-settings').hidden=!diary;$('diary-photo-border').closest('label').hidden=isGroupB();$('diary-photo-color-settings').hidden=draft.diaryPhotoColorRole!=='custom';$('diary-photo-color-hex').value=draft.diaryPhotoColor.toUpperCase();sheet.classList.toggle('diary-layout',diary);document.querySelector('.paper-footer').hidden=false;
   if(!diary)return;
   $('diary-photo-mount').hidden=!draft.image;$('diary-photo-mount').append($('image-frame'));$('diary-photo-mount').style.cssText=s.photoMount;
   const meta=$('diary-subtitle-row');meta.hidden=!draft.subtitle.trim()&&!tagsOf(draft.tags).length;meta.style.cssText=s.metaRow;meta.append($('subtitle-view'),$('tags-view'));
