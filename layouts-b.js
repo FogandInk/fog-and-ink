@@ -14,7 +14,7 @@
   const VIDEO_SLOT='<!--fog-b-video-->';
   const HOME='https://fogandink.github.io/fog-and-ink/';
 
-  const NAMES={news:'석간 특집',music:'라이너 노트',diary:'현장 수첩',cinema:'타이틀 시퀀스',journey:'탑승권'};
+  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지'};
 
   const esc=value=>L().escapeHTML(String(value==null?'':value));
   const lines=value=>esc(value).replace(/\n/g,'<br>');
@@ -43,128 +43,104 @@
   }
   function cover(image,draft){return image?L().coverPhotoHTML(image,draft):'';}
 
-  /* ───────── A · 뉴스 → 석간 특집 ───────── */
+  /* Victorian vocabulary shared by all five group B pages: centred serif type,
+     hairline and double rules, small capitals, fleurons. No panels, shadows or radii. */
+  const caps=(size,color,extra='')=>'font-family:'+LATIN_SERIF+';font-size:'+size+'px;font-weight:400;font-style:normal;letter-spacing:2px;line-height:1.8;color:'+color+';'+extra;
+  const hair=(t,margin)=>spacer('display:block;height:0;margin:'+margin+';padding:0;border:0;border-top:1px solid '+t.line+';');
+  const double=(t,margin)=>spacer('display:block;height:0;margin:'+margin+';padding:0;border:0;border-top:3px double '+t.line+';');
+  function fleuron(t,glyph='&#10086;',margin='16px 0 0'){
+    const rule='display:inline-block;width:56px;height:0;vertical-align:middle;margin:0;padding:0;border:0;border-top:1px solid '+t.line+';font-size:0;line-height:0;';
+    return '<div aria-hidden="true" style="margin:'+margin+';text-align:center;font-size:0;line-height:1;"><span style="'+rule+'">&nbsp;</span><span style="display:inline-block;margin:0 12px;vertical-align:middle;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1;color:'+t.accent+';">'+glyph+'</span><span style="'+rule+'">&nbsp;</span></div>';
+  }
+  function headline(draft,t,o,align='center',margin='26px 0 0'){
+    const tags=tagsOf(draft);
+    return '<div style="margin:'+margin+';text-align:'+align+';">'+(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:0 0 10px;'+caps(10,t.muted,'overflow-wrap:anywhere;')+'">'+lines(draft.storyLabel)+'</div>':'')+'<div'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.35;letter-spacing:-1px;margin:0;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:12px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.85;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:12px 0 0;'+caps(10,t.muted,'letter-spacing:1px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;·&nbsp; ')+'</div>':'')+'</div>';
+  }
+  const framed=(image,draft,t,margin='24px 0 0')=>image?'<div style="margin:'+margin+';padding:4px;border:3px double '+t.line+';">'+cover(image,draft)+'</div>':'';
+  function columns(draft,t,o,margin='26px 0 10px'){
+    if(!hasModels(draft))return '';
+    return table(modelRows(draft).map(([label,value,key],index)=>cell('<div style="'+caps(9,t.accent)+'">'+label.toUpperCase()+'</div><div'+field(o,key)+' style="margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(String(value||'').trim()||'—')+'</div>','width:33.333%;padding:10px 10px;text-align:center;'+(index?'border-left:1px solid '+t.line+';':''))),'margin:'+margin+';border-top:1px solid '+t.line+';border-bottom:1px solid '+t.line+';');
+  }
+  function finis(draft,t,o,word){
+    return '<div style="margin:38px 0 0;text-align:center;">'+double(t,'0 0 14px')+'<div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">'+word+'</div><div style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:10px;letter-spacing:.5px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+credit(draft,t,o,t.muted)+'</div></div>';
+  }
+  const metaParts=(draft,o,issuePrefix)=>[['issue',has(draft.issue)?issuePrefix+lines(draft.issue):''],['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v).map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>');
+  const PLAIN='border:0;border-radius:0;box-shadow:none;';
+
+  /* ───────── A · 뉴스 → 석간 신문 ───────── */
   function news(draft,t,image,o){
-    const ink=t.ink,muted=t.muted,line=t.line,acc=t.accent,ms=L().mastheadSettings(draft);
-    const meta=[['issue',has(draft.issue)?'No. '+lines(draft.issue):''],['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v);
-    const kicker=table([
-      cell('<span style="font-family:'+LATIN_SANS+';font-size:10px;font-weight:700;letter-spacing:3px;color:'+ink+';">EVENING EDITION</span>','text-align:left;white-space:nowrap;padding:0 12px 0 0;'),
-      cell(meta.map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>').join('<span style="color:'+line+';"> &nbsp;|&nbsp; </span>'),'text-align:right;font-family:'+LATIN_SERIF+';font-size:11px;line-height:1.7;color:'+muted+';overflow-wrap:anywhere;')
+    const ms=L().mastheadSettings(draft),ear=(content)=>'<span style="display:inline-block;padding:4px 8px;border:1px solid '+t.line+';'+caps(9,t.muted,'letter-spacing:1.5px;line-height:1.6;')+'">'+content+'</span>';
+    const ears=table([
+      cell(ear(has(draft.issue)?'No. <span'+field(o,'issue')+'>'+lines(draft.issue)+'</span>':'VOL. I'),'text-align:left;'),
+      cell(ear('PRICE ONE PENNY'),'text-align:right;')
     ]);
-    const masthead='<div'+field(o,'paperName')+' style="font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:900;font-style:normal;letter-spacing:-2px;line-height:'+ms.mastheadLineHeight+';text-align:left;margin:14px 0 0;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>';
-    const rule=spacer('display:block;height:0;margin:12px 0 0;padding:0;border:0;border-top:3px solid '+ink+';')+spacer('display:block;height:0;margin:2px 0 0;padding:0;border:0;border-top:1px solid '+ink+';');
-    const label=has(draft.storyLabel)?'<div style="margin:0 0 12px;font-family:'+LATIN_SANS+';font-size:11px;font-weight:700;letter-spacing:2px;line-height:1.6;color:'+acc+';"><span aria-hidden="true" style="display:inline-block;width:26px;height:2px;margin:0 10px 0 0;vertical-align:middle;background-color:'+acc+';font-size:0;line-height:0;">&nbsp;</span><span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span></div>':'';
-    const title='<div'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:800;font-style:normal;line-height:1.28;letter-spacing:-1.2px;text-align:left;margin:0;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>';
-    const deck=has(draft.subtitle)?'<div style="margin:16px 0 0;padding:2px 0 2px 14px;border:0;border-left:3px solid '+acc+';"><div'+field(o,'subtitle')+' style="font-family:'+SERIF+';font-size:15px;line-height:1.85;color:'+muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div></div>':'';
-    const tags=tagsOf(draft),tagLine=tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;font-family:'+LATIN_SANS+';font-size:11px;line-height:1.8;letter-spacing:.5px;color:'+muted+';text-align:right;overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp;·&nbsp; ')+'</div>':'';
-    const ruleWidth=num(draft.imageRuleWidth,0,24,4),photo=image?'<div style="margin:26px 0 0;">'+cover(image,draft)+'</div>'+tagLine+(ruleWidth>0?spacer('display:block;height:0;margin:12px 0 0;padding:0;border:0;border-top:'+ruleWidth+'px solid '+L().imageRuleColor(t,draft.imageRuleColor)+';'):''):tagLine;
-    const models=hasModels(draft)?table(modelRows(draft).map(([label,value,key],index)=>cell('<div style="font-family:'+LATIN_SANS+';font-size:10px;font-weight:700;letter-spacing:1.5px;line-height:1.6;color:'+acc+';">'+label.toUpperCase()+'</div><div'+field(o,key)+' style="margin:4px 0 0;font-family:'+SANS+';font-size:13px;line-height:1.6;color:'+ink+';overflow-wrap:anywhere;">'+lines(String(value||'').trim()||'—')+'</div>','width:33.333%;padding:10px 12px 12px;border-top:2px solid '+ink+';border-bottom:1px solid '+line+';'+(index?'border-left:1px solid '+line+';':''))),'margin:28px 0 10px;'):'';
-    const top=kicker+masthead+rule+VIDEO_SLOT+'<div style="margin:30px 0 0;">'+label+title+deck+'</div>'+photo+models;
-    const footer='<div style="margin:36px 0 0;padding:12px 0 0;border:0;border-top:3px solid '+ink+';">'+table([
-      cell(credit(draft,t,o,muted),'text-align:left;font-family:'+LATIN_SERIF+';font-size:11px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;'),
-      cell('LATE EDITION · KEPT IN INK','text-align:right;font-family:'+LATIN_SANS+';font-size:9px;letter-spacing:2px;line-height:2;color:'+muted+';')
-    ])+'</div>';
-    return {frame:'border:0;border-top:6px solid '+ink+';border-radius:0;box-shadow:none;',top,footer,
-      chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:700;font-style:normal;line-height:1.5;letter-spacing:-.4px;color:'+ink+';margin:0;border:0;border-left:4px solid '+acc+';padding-left:12px;overflow-wrap:anywhere;'};
+    const masthead='<div'+field(o,'paperName')+' style="margin:12px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:700;font-style:normal;letter-spacing:-1.5px;line-height:'+ms.mastheadLineHeight+';text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>';
+    const dateline=double(t,'14px 0 0')+table([
+      cell('<span'+field(o,'location')+'>'+(has(draft.location)?lines(draft.location):'&nbsp;')+'</span>','width:33.333%;text-align:left;padding:7px 0;'+caps(10,t.ink,'letter-spacing:1px;overflow-wrap:anywhere;')),
+      cell('EVENING EDITION','width:33.334%;text-align:center;padding:7px 0;'+caps(10,t.ink)),
+      cell('<span'+field(o,'date')+'>'+(has(draft.date)?lines(draft.date):'&nbsp;')+'</span>','width:33.333%;text-align:right;padding:7px 0;'+caps(10,t.ink,'letter-spacing:1px;overflow-wrap:anywhere;'))
+    ])+hair(t,'0');
+    const top=ears+masthead+dateline+VIDEO_SLOT+headline(draft,t,o,'center','28px 0 0')+fleuron(t)+framed(image,draft,t)+columns(draft,t,o);
+    return {frame:PLAIN,top,footer:finis(draft,t,o,'PRINTED &amp; PUBLISHED BY FOG &amp; INK'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:22px;font-weight:600;font-style:normal;line-height:1.5;letter-spacing:.3px;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  /* ───────── B · 뮤직 → 라이너 노트 ───────── */
+  /* ───────── B · 뮤직 → 음악회 프로그램 ───────── */
   function music(draft,t,image,o){
-    const ink=t.ink,muted=t.muted,line=t.line,acc=t.accent,ms=L().mastheadSettings(draft),panel=draft.musicPanelBackground!==false,p=L().musicPanelTheme(t,draft);
-    const header=table([
-      cell('SIDE A','text-align:left;font-family:'+MONO+';font-size:11px;font-weight:700;letter-spacing:3px;line-height:1.6;color:'+acc+';'),
-      cell('LINER NOTES','text-align:right;font-family:'+MONO+';font-size:11px;letter-spacing:3px;line-height:1.6;color:'+muted+';')
-    ]);
-    const masthead='<div'+field(o,'paperName')+' style="font-family:'+LATIN_SANS+';font-size:'+ms.mastheadSize+'px;font-weight:800;font-style:normal;letter-spacing:-2px;line-height:'+ms.mastheadLineHeight+';text-align:left;margin:10px 0 0;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>';
-    const meta=[['issue',has(draft.issue)?'SESSION '+lines(draft.issue):''],['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v);
-    const metaLine=meta.length?'<div style="margin:8px 0 0;padding:0 0 14px;border:0;border-bottom:1px solid '+line+';font-family:'+MONO+';font-size:11px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;">'+meta.map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>').join(' / ')+'</div>':spacer('display:block;height:0;margin:14px 0 0;border:0;border-bottom:1px solid '+line+';');
-    const shadow=rgba(p.accent,.35),art=image?'<div style="display:inline-block;vertical-align:top;width:100%;max-width:262px;box-sizing:border-box;padding:0 22px 18px 0;margin:0;"><div style="margin:0;padding:0;border:0;box-shadow:8px 8px 0 '+shadow+';border-radius:'+(draft.musicCoverRounded===false?'0':'12px')+';">'+cover(image,draft)+'</div></div>':'';
-    const label=has(draft.storyLabel)?' &nbsp;—&nbsp; <span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'';
-    const tags=tagsOf(draft),tagHTML=tags.length?'<div'+field(o,'tags')+' style="margin:14px 0 0;line-height:1;">'+tags.map(tag=>'<span style="display:inline-block;margin:0 6px 6px 0;padding:4px 8px;border:1px solid '+p.line+';border-radius:2px;font-family:'+MONO+';font-size:11px;line-height:1.5;color:'+p.tagInk+';">'+esc(tag)+'</span>').join('')+'</div>':'';
-    const bar=table([
-      cell('01:24','width:1%;white-space:nowrap;padding:0 10px 0 0;vertical-align:middle;font-family:'+MONO+';font-size:10px;color:'+p.muted+';'),
-      cell('<div style="display:block;height:4px;margin:0;padding:0;border:0;border-radius:2px;background-color:'+p.line+';font-size:0;line-height:0;"><div style="display:block;width:38%;height:4px;margin:0;padding:0;border:0;border-radius:2px;background-color:'+p.accent+';font-size:0;line-height:0;">&nbsp;</div></div>','vertical-align:middle;'),
-      cell('03:52','width:1%;white-space:nowrap;padding:0 0 0 10px;vertical-align:middle;font-family:'+MONO+';font-size:10px;color:'+p.muted+';')
-    ],'margin:22px 0 0;');
-    const controls='<div style="margin:16px 0 0;line-height:40px;"><span style="font-family:'+MONO+';font-size:11px;color:'+p.muted+';vertical-align:middle;">&#9664;&#9664;</span><span style="display:inline-block;width:40px;height:40px;margin:0 14px;line-height:40px;text-align:center;vertical-align:middle;border-radius:50%;background-color:'+p.accent+';color:'+p.iconInk+';font-family:'+LATIN_SANS+';font-size:14px;">&#9654;</span><span style="font-family:'+MONO+';font-size:11px;color:'+p.muted+';vertical-align:middle;">&#9654;&#9654;</span><span style="display:inline-block;vertical-align:middle;margin:0 0 0 16px;line-height:1.5;"><span style="display:block;font-family:'+MONO+';font-size:9px;letter-spacing:2px;color:'+p.ink+';">NOW PLAYING</span><span style="display:block;font-family:'+SANS+';font-size:12px;color:'+p.muted+';">'+lines(draft.chapter||'A story to keep close.')+'</span></span></div>';
-    const info='<div style="display:inline-block;vertical-align:top;width:100%;max-width:'+(image?360:620)+'px;margin:0;padding:0;text-align:left;"><div style="font-family:'+MONO+';font-size:11px;letter-spacing:2px;line-height:1.7;color:'+p.accent+';overflow-wrap:anywhere;">TRACK 01'+label+'</div><div'+field(o,'title')+' style="margin:8px 0 0;font-family:'+(draft.bodyFont==='serif'?LATIN_SANS:titleFont(draft))+';font-size:'+titleSize(draft)+'px;font-weight:800;font-style:normal;line-height:1.2;letter-spacing:-1.2px;color:'+p.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:10px 0 0;font-family:'+SANS+';font-size:14px;line-height:1.8;color:'+p.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+tagHTML+bar+controls+'</div>';
-    const sleeve='<div style="display:block;margin:24px 0 0;padding:'+(panel?22:0)+'px;border:0;border-radius:'+(panel?6:0)+'px;background-color:'+(panel?L().musicPanelBackgroundColor(t,draft):'transparent')+';">'+art+info+'</div>';
-    const models=hasModels(draft)?'<div style="margin:28px 0 10px;"><div style="padding:0 0 8px;border:0;border-bottom:1px solid '+line+';font-family:'+MONO+';font-size:11px;font-weight:700;letter-spacing:3px;color:'+acc+';">CREDITS</div>'+modelRows(draft).map(([label,value,key])=>table([
-      cell(label,'width:110px;padding:9px 10px 9px 0;font-family:'+MONO+';font-size:11px;line-height:1.7;color:'+muted+';'),
-      cell('<span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span>','padding:9px 0;font-family:'+SANS+';font-size:13px;line-height:1.7;color:'+ink+';overflow-wrap:anywhere;')
-    ],'border-bottom:1px dashed '+line+';')).join('')+'</div>':'';
-    const footer='<div style="margin:34px 0 0;text-align:center;font-family:'+MONO+';font-size:10px;letter-spacing:2px;line-height:1.9;color:'+muted+';"><div>&#8471; '+credit(draft,t,o,muted)+'</div><div style="color:'+muted+';">PLAY IT AGAIN.</div></div>';
-    return {frame:'border:1px solid '+line+';border-radius:4px;box-shadow:none;',top:header+masthead+metaLine+VIDEO_SLOT+sleeve+models,footer,
-      chapter:'font-family:'+(draft.bodyFont==='serif'?SANS:bodyFamily(draft))+';font-size:20px;font-weight:800;font-style:normal;line-height:1.5;letter-spacing:-.4px;color:'+ink+';margin:0;overflow-wrap:anywhere;'};
+    const ms=L().mastheadSettings(draft),meta=metaParts(draft,o,'No. ');
+    const bill='<div style="margin:0;padding:16px 14px 14px;border:3px double '+t.line+';text-align:center;"><div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">PROGRAMME OF MUSIC</div><div'+field(o,'paperName')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+(meta.length?fleuron(t,'&#9834;','10px 0 0')+'<div style="margin:8px 0 0;'+caps(10,t.muted,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+meta.join(' &nbsp;·&nbsp; ')+'</div>':'')+'</div>';
+    const art=image?'<div style="margin:26px 0 0;text-align:center;"><div style="display:inline-block;width:100%;max-width:300px;margin:0;padding:4px;border:3px double '+t.line+';text-align:left;">'+cover(image,{...draft,musicCoverRounded:false})+'</div></div>':'';
+    const rows=hasModels(draft)?'<div style="max-width:520px;margin:24px auto 10px;text-align:center;">'+modelRows(draft).map(([label,value,key])=>'<div style="margin:0;padding:3px 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.8;color:'+t.ink+';overflow-wrap:anywhere;"><span style="font-style:italic;color:'+t.muted+';">'+label+'</span> &nbsp;·&nbsp; <span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span></div>').join('')+'</div>':'';
+    return {frame:PLAIN,top:bill+VIDEO_SLOT+art+headline(draft,t,o,'center','24px 0 0')+fleuron(t)+rows,footer:finis(draft,t,o,'THE PROGRAMME ENDS'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:400;font-style:italic;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  /* ───────── C · 다이어리 → 현장 수첩 ───────── */
+  /* ───────── C · 다이어리 → 개인 일지 ───────── */
   function diary(draft,t,image,o){
-    const ink=t.ink,muted=t.muted,line=t.line,acc=t.accent,P=paper(t),ms=L().mastheadSettings(draft),font=bodyFamily(draft),serifish=draft.bodyFont==='serif'?LATIN_SERIF:font;
-    const stamp=hasFolio(draft)?'<div style="display:inline-block;margin:0;padding:6px 10px;border:2px solid '+acc+';border-radius:3px;text-align:center;line-height:1.5;color:'+acc+';">'+(has(draft.issue)?'<div'+field(o,'issue')+' style="font-family:'+LATIN_SANS+';font-size:9px;letter-spacing:2px;color:'+acc+';">No. '+lines(draft.issue)+'</div>':'')+(has(draft.date)?'<div'+field(o,'date')+' style="font-family:'+serifish+';font-size:13px;font-weight:700;color:'+acc+';">'+lines(draft.date)+'</div>':'')+(has(draft.location)?'<div'+field(o,'location')+' style="font-family:'+serifish+';font-size:10px;color:'+acc+';">'+lines(draft.location)+'</div>':'')+'</div>':'';
-    const header=table([
-      cell('<div style="font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:3px;line-height:1.6;color:'+muted+';">DAY BOOK</div><div'+field(o,'paperName')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:italic;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>','vertical-align:bottom;text-align:left;'),
-      stamp?cell(stamp,'width:1%;white-space:nowrap;vertical-align:bottom;text-align:right;padding:0 0 0 14px;'):''
-    ])+spacer('display:block;height:0;margin:16px 0 0;padding:0;border:0;border-top:1px solid '+line+';');
-    const scale=num(draft.diaryPhotoScale,30,100,80),gap=num(draft.diaryPhotoGap,0,160,48),side=num(draft.diaryPhotoSideGap,0,80,12),frameColor=L().diaryPhotoFrameColor(t,draft),border=draft.diaryPhotoBorder===false?'0':'1px solid '+line;
-    const photo=image?'<div style="margin:30px 0 0;text-align:center;font-size:0;line-height:0;"><div aria-hidden="true" style="display:inline-block;width:96px;height:22px;margin:0 0 -12px;vertical-align:top;background-color:'+rgba(mix(P,acc,.5),.55)+';font-size:0;line-height:0;">&nbsp;</div><div style="display:block;width:'+scale+'%;box-sizing:border-box;margin:0 auto;padding:'+side+'px '+side+'px '+gap+'px;border:'+border+';background-color:'+frameColor+';box-shadow:0 8px 18px rgba(0,0,0,.16);text-align:left;">'+cover(image,draft)+'</div></div>':'';
-    const label=has(draft.storyLabel)?'<div style="margin:0 0 10px;font-family:'+serifish+';font-size:13px;font-style:italic;line-height:1.7;color:'+acc+';">— <span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span></div>':'';
-    const title='<div'+field(o,'title')+' style="font-family:'+(draft.bodyFont==='serif'?SERIF:font)+';font-size:'+titleSize(draft)+'px;font-weight:700;font-style:normal;line-height:1.4;letter-spacing:-.8px;margin:0;color:'+ink+';overflow-wrap:anywhere;"><span style="background:linear-gradient(180deg,rgba(0,0,0,0) 62%,'+rgba(acc,.22)+' 62%);">'+lines(draft.title||'제목 없는 이야기')+'</span></div>';
+    const ms=L().mastheadSettings(draft),font=bodyFamily(draft);
+    const when=[['date',lines(draft.date)],['location',lines(draft.location)]].filter(([,v])=>v).map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>');
+    const header='<div style="text-align:center;"><div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">PRIVATE JOURNAL'+(has(draft.issue)?' &nbsp;·&nbsp; No. <span'+field(o,'issue')+'>'+lines(draft.issue)+'</span>':'')+'</div><div'+field(o,'paperName')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:italic;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+(when.length?'<div style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+when.join(', ')+'</div>':'')+'</div>'+fleuron(t,'&#10087;','14px 0 0');
+    const scale=num(draft.diaryPhotoScale,30,100,80),gap=num(draft.diaryPhotoGap,0,160,48),side=num(draft.diaryPhotoSideGap,0,80,12),border=draft.diaryPhotoBorder===false?'0':'1px solid '+t.line;
+    const photo=image?'<div style="width:'+scale+'%;margin:26px auto 0;padding:'+side+'px '+side+'px '+gap+'px;border:'+border+';background-color:'+L().diaryPhotoFrameColor(t,draft)+';">'+cover(image,draft)+'</div>':'';
     const tags=tagsOf(draft);
-    const meta=(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:12px 0 0;font-family:'+font+';font-size:14px;font-style:italic;line-height:1.9;color:'+muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;font-family:'+font+';font-size:11px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp; ')+'</div>':'');
-    const models=hasModels(draft)?'<div style="margin:26px 0 8px;padding:12px 16px;border:1px dashed '+line+';border-radius:3px;">'+modelRows(draft).map(([label,value,key])=>'<div style="margin:0;padding:3px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere;"><span style="display:inline-block;min-width:88px;vertical-align:top;font-family:'+serifish+';font-size:12px;font-style:italic;color:'+acc+';">'+label+'</span><span'+field(o,key)+' style="font-family:'+font+';color:'+ink+';">'+lines(String(value||'').trim()||'—')+'</span></div>').join('')+'</div>':'';
-    const footer='<div style="margin:40px 0 0;text-align:right;"><div style="font-family:'+serifish+';font-size:14px;font-style:italic;line-height:1.8;color:'+ink+';">— <span'+field(o,'authorName')+'>'+(has(draft.authorName)?esc(String(draft.authorName).replace(/\s+/g,' ').trim().slice(0,60)):'see you tomorrow')+'</span></div><div style="margin:4px 0 0;font-family:'+LATIN_SANS+';font-size:9px;letter-spacing:2px;line-height:1.8;color:'+muted+';"><a href="'+HOME+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><span style="color:'+muted+';">FOG &amp; INK</span></a></div></div>';
-    const pad=num(draft.paperPadding,0,200,32),left=Math.max(pad,52);
-    return {frame:'border:0;border-radius:0;padding-left:'+left+'px;box-shadow:inset 34px 0 0 '+P+',inset 36px 0 0 '+rgba(acc,.45)+';',top:header+VIDEO_SLOT+photo+'<div style="margin:28px 0 0;">'+label+title+'</div>'+meta+models,footer,
-      chapter:'font-family:'+(draft.bodyFont==='serif'?SERIF:font)+';font-size:19px;font-weight:700;font-style:normal;line-height:1.7;color:'+ink+';margin:0;border:0;border-bottom:1px dashed '+line+';padding-bottom:6px;overflow-wrap:anywhere;'};
+    const entry='<div style="margin:28px 0 0;">'+(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:0 0 8px;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.7;color:'+t.accent+';overflow-wrap:anywhere;">'+lines(draft.storyLabel)+'</div>':'')+'<div'+field(o,'title')+' style="font-family:'+(draft.bodyFont==='serif'?LATIN_SERIF:font)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.35;letter-spacing:-.8px;margin:0;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:10px 0 0;font-family:'+font+';font-size:14px;font-style:italic;line-height:1.9;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:11px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>esc(tag)).join(', ')+'</div>':'')+'</div>';
+    const notes=hasModels(draft)?'<div style="margin:22px 0 8px;padding:10px 0;border:0;border-top:1px solid '+t.line+';border-bottom:1px solid '+t.line+';">'+modelRows(draft).map(([label,value,key])=>'<div style="margin:0;padding:2px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere;"><span style="display:inline-block;min-width:92px;vertical-align:top;font-family:'+LATIN_SERIF+';font-style:italic;color:'+t.muted+';">'+label+'</span><span'+field(o,key)+' style="font-family:'+font+';color:'+t.ink+';">'+lines(String(value||'').trim()||'—')+'</span></div>').join('')+'</div>':'';
+    const name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
+    const footer='<div style="margin:38px 0 0;">'+(name||o.preview?'<div style="text-align:right;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.ink+';">'+(name?'— ':'')+'<span'+field(o,'authorName')+'>'+esc(name)+'</span></div>':'')+fleuron(t,'&#10087;','12px 0 0')+'<div style="margin:8px 0 0;text-align:center;"><a href="'+HOME+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><span style="'+caps(9,t.muted,'letter-spacing:3px;')+'">FOG &amp; INK</span></a></div></div>';
+    return {frame:PLAIN,top:header+VIDEO_SLOT+photo+entry+notes,footer,
+      chapter:'font-family:'+(draft.bodyFont==='serif'?LATIN_SERIF:font)+';font-size:20px;font-weight:400;font-style:italic;line-height:1.6;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  /* ───────── D · 시네마 → 타이틀 시퀀스 ───────── */
+  /* ───────── D · 시네마 → 극장 플레이빌 ───────── */
   function cinema(draft,t,image,o){
-    const ink=t.ink,muted=t.muted,line=t.line,acc=t.accent,ms=L().mastheadSettings(draft),align=['left','center','right'].includes(draft.cinemaMastheadAlign)?draft.cinemaMastheadAlign:'center',poster=L().cinemaPosterSize(draft);
-    const kicker='<div style="font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:4px;line-height:1.8;text-align:'+align+';color:'+muted+';">A FOG &amp; INK PICTURE</div>';
-    const masthead='<div'+field(o,'paperName')+' style="margin:10px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:3px;line-height:'+ms.mastheadLineHeight+';text-align:'+align+';color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>';
-    const meta=[['issue',has(draft.issue)?'PROGRAMME '+lines(draft.issue):''],['location',lines(draft.location)],['date',lines(draft.date)]].filter(([,v])=>v);
-    const folio=meta.length?'<div style="margin:16px 0 0;padding:8px 0;border:0;border-top:1px solid '+line+';border-bottom:1px solid '+line+';font-family:'+LATIN_SERIF+';font-size:11px;letter-spacing:1px;line-height:1.8;text-align:center;color:'+muted+';overflow-wrap:anywhere;">'+meta.map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>').join(' &nbsp;·&nbsp; ')+'</div>':'';
-    const art=image?'<div style="margin:34px 0 0;text-align:center;"><div style="display:inline-block;width:100%;max-width:'+(poster.width+18)+'px;box-sizing:border-box;margin:0;padding:8px;border:1px solid '+line+';box-shadow:0 14px 30px rgba(0,0,0,.25);text-align:left;">'+cover(image,draft)+'</div></div>':'';
-    const ornament='<div aria-hidden="true" style="margin:18px 0 0;text-align:center;line-height:1;font-size:0;"><span style="display:inline-block;width:44px;height:0;vertical-align:middle;border-top:1px solid '+line+';font-size:0;line-height:0;">&nbsp;</span><span style="display:inline-block;margin:0 12px;vertical-align:middle;font-family:'+LATIN_SERIF+';font-size:11px;color:'+acc+';">&#10022;</span><span style="display:inline-block;width:44px;height:0;vertical-align:middle;border-top:1px solid '+line+';font-size:0;line-height:0;">&nbsp;</span></div>';
-    const tags=tagsOf(draft);
-    const credits='<div style="margin:32px 0 0;text-align:center;">'+(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:0 0 12px;font-family:'+LATIN_SANS+';font-size:11px;letter-spacing:4px;line-height:1.7;color:'+acc+';overflow-wrap:anywhere;">'+lines(draft.storyLabel)+'</div>':'')+'<div'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:700;font-style:normal;line-height:1.25;letter-spacing:-1px;text-align:center;margin:0;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:12px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+ornament+(has(draft.filmSynopsis)?'<div'+field(o,'filmSynopsis')+' style="max-width:540px;margin:18px auto 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:2;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.filmSynopsis)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:16px 0 0;font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:2px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp; ')+'</div>':'')+'</div>';
-    const models=hasModels(draft)?'<div style="margin:32px 0 10px;"><div style="font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:4px;line-height:1.8;text-align:center;color:'+muted+';">CREDITS</div>'+modelRows(draft).map(([label,value,key])=>table([
-      cell(label.toUpperCase(),'width:50%;padding:5px 14px 5px 0;text-align:right;font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:2px;line-height:2;color:'+muted+';'),
-      cell('<span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span>','width:50%;padding:5px 0 5px 14px;text-align:left;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:1.7;color:'+ink+';overflow-wrap:anywhere;')
+    const ms=L().mastheadSettings(draft),align=['left','center','right'].includes(draft.cinemaMastheadAlign)?draft.cinemaMastheadAlign:'center',poster=L().cinemaPosterSize(draft),meta=metaParts(draft,o,'PROGRAMME No. ');
+    const header='<div style="text-align:'+align+';'+caps(10,t.muted,'letter-spacing:4px;')+'">THE PRIVATE SCREENING</div><div'+field(o,'paperName')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:1px;line-height:'+ms.mastheadLineHeight+';text-align:'+align+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+double(t,'14px 0 0')+(meta.length?'<div style="padding:7px 0;text-align:center;'+caps(10,t.ink,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+meta.join(' &nbsp;·&nbsp; ')+'</div>'+hair(t,'0'):'');
+    const art=image?'<div style="margin:30px 0 0;text-align:center;"><div style="display:inline-block;width:100%;max-width:'+(poster.width+14)+'px;margin:0;padding:4px;border:3px double '+t.line+';text-align:left;">'+cover(image,draft)+'</div></div>':'';
+    const synopsis=has(draft.filmSynopsis)?'<div'+field(o,'filmSynopsis')+' style="max-width:540px;margin:16px auto 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:2;text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.filmSynopsis)+'</div>':'';
+    const credits=hasModels(draft)?'<div style="margin:26px 0 10px;">'+fleuron(t,'&#10022;','0 0 10px')+modelRows(draft).map(([label,value,key])=>table([
+      cell(label.toUpperCase(),'width:50%;padding:3px 12px 3px 0;text-align:right;vertical-align:baseline;'+caps(9,t.muted)),
+      cell('<span'+field(o,key)+'>'+lines(String(value||'').trim()||'—')+'</span>','width:50%;padding:3px 0 3px 12px;text-align:left;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.8;color:'+t.ink+';overflow-wrap:anywhere;')
     ])).join('')+'</div>':'';
-    const footer='<div style="margin:44px 0 0;text-align:center;"><div style="font-family:'+LATIN_SERIF+';font-size:22px;letter-spacing:10px;line-height:1.6;color:'+ink+';">THE END</div><div style="margin:8px 0 0;font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:1.5px;line-height:1.8;color:'+muted+';">'+credit(draft,t,o,muted)+'</div></div>';
-    return {frame:'border:0;border-top:16px solid '+ink+';border-bottom:16px solid '+ink+';border-radius:0;box-shadow:none;',top:kicker+masthead+folio+VIDEO_SLOT+art+credits+models,footer,
-      chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:600;font-style:normal;line-height:1.6;letter-spacing:1px;text-align:center;color:'+ink+';margin:0;overflow-wrap:anywhere;'};
+    return {frame:PLAIN,top:header+VIDEO_SLOT+art+headline(draft,t,o,'center','26px 0 0')+synopsis+credits,footer:finis(draft,t,o,'FINIS'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:normal;line-height:1.6;letter-spacing:.5px;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  /* ───────── E · 여정 → 탑승권 ───────── */
+  /* ───────── E · 여정 → 여행 일지 ───────── */
   function journey(draft,t,image,o){
-    const ink=t.ink,muted=t.muted,line=t.line,acc=t.accent,P=paper(t),size=num(draft.journeyMastheadSize,12,100,18),lh=L().mastheadSettings(draft).mastheadLineHeight;
-    const carrier=table([
-      cell('<div'+field(o,'paperName')+' style="font-family:'+LATIN_SERIF+';font-size:'+size+'px;font-weight:600;line-height:'+lh+';letter-spacing:.5px;color:'+ink+';overflow-wrap:anywhere;">'+(has(draft.paperName)?lines(draft.paperName):'&nbsp;')+'</div>','vertical-align:middle;text-align:left;padding:14px 18px;'),
-      cell('BOARDING PASS','width:1%;white-space:nowrap;vertical-align:middle;text-align:right;padding:14px 18px;font-family:'+LATIN_SANS+';font-size:10px;font-weight:700;letter-spacing:3px;color:'+acc+';')
-    ],'border-bottom:2px dashed '+line+';');
-    const route='<div aria-hidden="true" style="margin:18px 0 0;">'+table([
-      cell('&#9679;','width:1%;vertical-align:middle;padding:0 8px 0 0;font-family:'+LATIN_SANS+';font-size:12px;line-height:1;color:'+acc+';'),
-      cell('<div style="display:block;height:0;margin:0;padding:0;border:0;border-top:2px dotted '+line+';font-size:0;line-height:0;">&nbsp;</div>','vertical-align:middle;'),
-      cell('&#9675;','width:1%;vertical-align:middle;padding:0 0 0 8px;font-family:'+LATIN_SANS+';font-size:12px;line-height:1;color:'+acc+';')
-    ])+'</div>';
-    const body='<div style="padding:20px 18px 22px;">'+(has(draft.storyLabel)?'<div style="margin:0 0 10px;font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:3px;line-height:1.7;color:'+muted+';">ROUTE &nbsp;<span'+field(o,'storyLabel')+' style="color:'+acc+';letter-spacing:1px;">'+lines(draft.storyLabel)+'</span></div>':'')+'<div'+field(o,'title')+' style="font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:700;font-style:normal;line-height:1.25;letter-spacing:-1px;margin:0;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'+(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:10px 0 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')+route+'</div>';
-    const stubCell=(label,key,value,index)=>cell('<div style="font-family:'+LATIN_SANS+';font-size:9px;letter-spacing:2px;line-height:1.7;color:'+muted+';">'+label+'</div><div'+field(o,key)+' style="margin:2px 0 0;font-family:'+bodyFamily(draft)+';font-size:13px;font-weight:700;line-height:1.6;color:'+ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:33.333%;padding:12px 18px;'+(index?'border-left:2px dashed '+line+';':''));
-    const stub=hasFolio(draft)?table([stubCell('DATE','date',lines(draft.date),0),stubCell('PLACE','location',lines(draft.location),1),stubCell('LOG No.','issue',lines(draft.issue),2)],'border-top:2px dashed '+line+';'):'';
-    const ticket='<div style="margin:0;padding:0;border:1px solid '+mix(P,ink,.55)+';border-radius:10px;background-color:'+mix(P,acc,.06)+';">'+carrier+body+stub+'</div>';
-    const photo=image?'<div style="margin:22px 0 0;">'+cover(image,draft)+'</div>':'';
+    const size=num(draft.journeyMastheadSize,12,100,18),lh=L().mastheadSettings(draft).mastheadLineHeight;
+    const header=table([
+      cell('<div'+field(o,'paperName')+' style="font-family:'+LATIN_SERIF+';font-size:'+size+'px;font-weight:600;line-height:'+lh+';letter-spacing:.5px;color:'+t.ink+';overflow-wrap:anywhere;">'+(has(draft.paperName)?lines(draft.paperName):'&nbsp;')+'</div>','vertical-align:bottom;text-align:left;padding:0 12px 6px 0;'),
+      cell('A TRAVELLER&#39;S JOURNAL','width:1%;white-space:nowrap;vertical-align:bottom;text-align:right;padding:0 0 8px;'+caps(9,t.muted,'letter-spacing:3px;'))
+    ])+hair(t,'0');
+    const ledgerCell=(label,key,value,index)=>cell('<div style="'+caps(9,t.muted)+'">'+label+'</div><div'+field(o,key)+' style="margin:1px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:33.333%;padding:8px 10px;text-align:center;'+(index?'border-left:1px solid '+t.line+';':''));
+    const ledger=hasFolio(draft)?table([ledgerCell('DATE','date',lines(draft.date),0),ledgerCell('PLACE','location',lines(draft.location),1),ledgerCell('ENTRY No.','issue',lines(draft.issue),2)],'margin:22px 0 0;border-top:3px double '+t.line+';border-bottom:1px solid '+t.line+';'):'';
     const tags=tagsOf(draft);
-    const notes=(has(draft.filmSynopsis)?'<div'+field(o,'filmSynopsis')+' style="max-width:540px;margin:22px auto 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:2;text-align:center;color:'+ink+';overflow-wrap:anywhere;">'+lines(draft.filmSynopsis)+'</div>':'')+(tags.length?'<div'+field(o,'tags')+' style="margin:14px 0 0;font-family:'+LATIN_SANS+';font-size:11px;letter-spacing:.5px;line-height:1.8;text-align:center;color:'+muted+';overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp; ')+'</div>':'');
-    const models=hasModels(draft)?table(modelRows(draft).map(([label,value,key],index)=>cell('<div style="font-family:'+LATIN_SANS+';font-size:9px;letter-spacing:2px;line-height:1.7;color:'+muted+';">'+label.toUpperCase()+'</div><div'+field(o,key)+' style="margin:2px 0 0;font-family:'+SANS+';font-size:13px;line-height:1.6;color:'+ink+';overflow-wrap:anywhere;">'+lines(String(value||'').trim()||'—')+'</div>','width:33.333%;padding:10px 12px;'+(index?'border-left:1px dashed '+line+';':''))),'margin:26px 0 10px;border-top:1px solid '+line+';border-bottom:1px solid '+line+';'):'';
-    const footer='<div style="margin:40px 0 0;padding:14px 0 0;border:0;border-top:2px dashed '+line+';">'+table([
-      cell('END OF LOG','text-align:left;white-space:nowrap;padding:0 12px 0 0;font-family:'+LATIN_SANS+';font-size:10px;letter-spacing:3px;line-height:1.8;color:'+muted+';'),
-      cell(credit(draft,t,o,muted),'text-align:right;font-family:'+LATIN_SERIF+';font-size:11px;line-height:1.8;color:'+muted+';overflow-wrap:anywhere;')
-    ])+'</div>';
-    return {frame:'border:0;border-radius:0;box-shadow:none;',top:ticket+VIDEO_SLOT+photo+notes+models,footer,
-      chapter:'font-family:'+titleFont(draft)+';font-size:19px;font-weight:600;font-style:normal;line-height:1.7;color:'+ink+';margin:0;overflow-wrap:anywhere;'};
+    const notes=(has(draft.filmSynopsis)?'<div'+field(o,'filmSynopsis')+' style="max-width:540px;margin:20px auto 0;font-family:'+bodyFamily(draft)+';font-size:14px;line-height:2;text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.filmSynopsis)+'</div>':'');
+    const draftNoTags={...draft,tags:''};
+    const title=headline(draftNoTags,t,o,'center','26px 0 0')+fleuron(t,'&#10086;','14px 0 0');
+    const tagLine=tags.length?'<div'+field(o,'tags')+' style="margin:12px 0 0;text-align:center;'+caps(10,t.muted,'letter-spacing:1px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;·&nbsp; ')+'</div>':'';
+    return {frame:PLAIN,top:header+title+ledger+VIDEO_SLOT+framed(image,draft,t,'22px 0 0')+notes+tagLine+columns(draft,t,o),footer:finis(draft,t,o,'HERE ENDS THE JOURNAL'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:600;font-style:normal;line-height:1.7;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
   const DESIGNS={news,music,diary,cinema,journey};
@@ -184,7 +160,9 @@
   function chapterTitleStyle(draft,t){return (DESIGNS[draft.layoutType]||news)(draft,t,'',{preview:false}).chapter;}
   function chapterLabelHTML(draft,titleHTML,number,t){
     if(draft.layoutType!=='journey')return titleHTML;
-    return '<span aria-hidden="true" style="display:inline-block;margin:0 10px 0 0;padding:1px 7px;vertical-align:middle;border:1px solid '+t.accent+';border-radius:3px;font-family:'+LATIN_SANS+';font-size:10px;font-weight:700;font-style:normal;letter-spacing:2px;line-height:1.8;color:'+t.accent+';">LEG '+String(number).padStart(2,'0')+'</span>'+titleHTML;
+    let roman='',rest=number;
+    for(const [value,mark] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(rest>=value){roman+=mark;rest-=value;}
+    return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman+'.</span>'+titleHTML;
   }
   const api={NAMES,pieces,pageHTML,frameStyle,chapterTitleStyle,chapterLabelHTML};
   root.FogLayoutsB=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
