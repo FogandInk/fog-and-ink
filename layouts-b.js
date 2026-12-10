@@ -105,7 +105,7 @@
   function music(draft,t,image,o){
     const ms=L().mastheadSettings(draft),meta=metaParts(draft,o,'No. '),p=L().musicPanelTheme(t,draft),tags=tagsOf(draft);
     const header='<div style="text-align:center;'+caps(10,t.muted,'letter-spacing:4px;')+'">THE LISTENING ROOM</div><div'+field(o,'paperName')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:-1px;line-height:'+ms.mastheadLineHeight+';text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'+motto(t,'An Evening&#39;s Recital of Words &amp; Music')+double(t,'12px 0 0')+(meta.length?'<div style="padding:7px 0;text-align:center;'+caps(10,t.ink,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+meta.join(' &nbsp;·&nbsp; ')+'</div>'+hair(t,'0'):'');
-    const pad=22,inner=contentWidth(draft)-2*pad,artWidth=Math.min(250,Math.round(inner*.38)),soft=draft.musicCoverRounded!==false;
+    const pad=22,inner=contentWidth(draft)-2*pad,artWidth=Math.min(290,Math.round(inner*.44)),soft=draft.musicCoverRounded!==false;
     const art=cover(image,draft);
     const rule=(width,size,color)=>cell(spacer('display:block;height:0;margin:0;padding:0;border:0;border-top:'+size+'px solid '+color+';'),'width:'+width+';vertical-align:middle;');
     const track=(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.6;color:'+p.accent+';overflow-wrap:anywhere;">'+lines(draft.storyLabel)+'</div>':'')
