@@ -193,7 +193,7 @@
       +fleuron(t,'&#10087;','14px 0 0');
     const plateLine='<div style="margin:22px 0 0;text-align:center;'+caps(11,t.ink,'letter-spacing:5px;overflow-wrap:anywhere;')+'">PLATE <span'+field(o,'issue')+'>'+mark+'</span>.</div>'
       +(has(draft.storyLabel)?'<div'+field(o,'storyLabel')+' style="margin:2px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:2px;overflow-wrap:anywhere;')+'">'+lines(draft.storyLabel)+'</div>':'');
-    const caption='<div style="margin:'+(image?'10px':'14px')+' 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:14px;font-style:italic;line-height:1.8;letter-spacing:.5px;word-spacing:2px;color:'+t.muted+';overflow-wrap:anywhere;">'+(image?'Fig. 1&nbsp; —&nbsp; ':'')
+    const caption='<div style="margin:'+(image?'16px':'14px')+' 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:14px;font-style:italic;line-height:1.8;letter-spacing:.5px;word-spacing:2px;color:'+t.muted+';overflow-wrap:anywhere;">'+(image?'Fig. 1&nbsp; —&nbsp; ':'')
       +'<span'+field(o,'title')+' style="color:'+t.ink+';">'+lines(draft.title||'제목 없는 이야기')+'</span>'
       +(has(draft.subtitle)||o.preview?'<span>,&nbsp; </span><span'+field(o,'subtitle')+'>'+lines(draft.subtitle)+'</span>':'')+(/[.!?…。]\s*$/.test(String(draft.subtitle||draft.title||''))?'':'.')+'</div>';
     const tags=tagsOf(draft),row=(label,content)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;"><span style="font-style:italic;color:'+t.muted+';">'+label+' —</span> '+content+'</div>';
@@ -209,7 +209,7 @@
     const card=table([
       cell('<div style="'+caps(8,t.muted)+'">No.</div><div style="font-family:'+LATIN_SERIF+';font-size:20px;line-height:1.4;color:'+t.accent+';overflow-wrap:anywhere;">'+mark+'</div>','width:70px;padding:12px;border-right:1px solid '+t.line+';text-align:center;vertical-align:middle;'),
       cell(rows||row('Classification','—'),'padding:10px 16px;vertical-align:middle;')
-    ],'margin:20px 0 10px;border:1px solid '+t.line+';');
+    ],'margin:16px 0 10px;border:1px solid '+t.line+';');
     return {frame:PLAIN,top:header+plateLine+VIDEO_SLOT+framed(image,draft,t,'18px 0 0')+caption+card,footer:finis(draft,t,o,'END OF THE CATALOGUE'),
       chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:400;font-style:italic;line-height:1.6;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
