@@ -215,11 +215,7 @@
   }
 
   const hasCast=draft=>(Array.isArray(draft.characters)?draft.characters:[]).some(c=>c&&(has(c.name)||has(c.description)||has(c.image)));
-  const modelSpans=(draft,o)=>{
-    const pairs=[['mainModel',draft.mainModel],['secondaryModel',draft.secondaryModel]],out=pairs.filter(([,v])=>has(v)).map(([key,value])=>'<span'+field(o,key)+'>'+lines(String(value).trim())+'</span>');
-    if(o.preview)for(const [key,value] of pairs)if(!has(value))out.push('<span'+field(o,key)+'></span>');
-    return out.join('').replace(/<\/span><span/g,'</span> · <span').replace(/ · (<span[^>]*><\/span>)/g,' $1');
-  };
+
 
   /* ───────── G · 연극 프로그램 (group B only) ───────── */
   function theatre(draft,t,image,o){
@@ -235,9 +231,9 @@
       +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
       +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;'+caps(9,t.muted,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;<span style="color:'+t.accent+';">&#10022;</span>&nbsp; ')+'</div>':'')
       +'</div>'+fleuron(t,'&#10022;','14px 0 0');
-    const models=modelSpans(draft,o),script=models||has(draft.prompt)||o.preview?'<div style="margin:14px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.8;letter-spacing:.3px;color:'+t.muted+';overflow-wrap:anywhere;">'
-      +(models?'Script by <span style="font-style:normal;color:'+t.ink+';">'+models+'</span>':'')
-      +(has(draft.prompt)||o.preview?(models?' &nbsp;·&nbsp; ':'')+'Staged with <span'+field(o,'prompt')+' style="font-style:normal;color:'+t.ink+';">'+lines(String(draft.prompt||'').trim())+'</span>':'')+'</div>':'';
+    const credit=(label,key,value)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.9;letter-spacing:.3px;color:'+t.muted+';overflow-wrap:anywhere;">'+label+' &nbsp;<span'+field(o,key)+' style="font-style:normal;color:'+t.ink+';">'+lines(String(value||'').trim())+'</span></div>';
+    const creditRows=[['Script by','mainModel',draft.mainModel],['Understudy','secondaryModel',draft.secondaryModel],['Staged with','prompt',draft.prompt]].filter(([,,v])=>has(v)||o.preview).map(([label,key,value])=>credit(label,key,value)).join('');
+    const script=creditRows?'<div style="margin:16px 0 0;text-align:center;">'+creditRows+'</div>':'';
     const cast=hasCast(draft)?'<div style="margin:28px 0 0;text-align:center;'+caps(11,t.ink,'letter-spacing:4px;')+'">DRAMATIS PERSONÆ</div>'+hair(t,'8px 0 0'):'';
     return {frame:PLAIN,top:header+bill+VIDEO_SLOT+framed(image,draft,t,'20px 0 0')+script+cast,footer:finis(draft,t,o,'THE CURTAIN FALLS'),
       chapter:'font-family:'+titleFont(draft)+';font-size:22px;font-weight:600;font-style:normal;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
