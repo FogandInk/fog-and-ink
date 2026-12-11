@@ -279,7 +279,7 @@
   }
   function chapterTitleStyle(draft,t){return (DESIGNS[draft.layoutType]||news)(draft,t,'',{preview:false}).chapter;}
   function chapterLabelHTML(draft,titleHTML,number,t){
-    if(draft.layoutType==='theatre')return '<span aria-hidden="true" style="display:block;margin:0 0 2px;'+caps(10,t.accent,'letter-spacing:4px;line-height:1.6;')+'">ACT '+roman(number)+'</span>'+titleHTML;
+    if(draft.layoutType==='theatre')return '<span aria-hidden="true" style="display:inline-block;margin:0 0 2px;vertical-align:middle;'+caps(10,t.accent,'letter-spacing:4px;line-height:1.6;')+'">ACT '+roman(number)+'</span><br>'+titleHTML;
     if(draft.layoutType==='casefile')return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;'+caps(10,t.accent,'letter-spacing:3px;')+'">STATEMENT '+roman(number)+'.</span>'+titleHTML;
     if(draft.layoutType!=='journey')return titleHTML;
     return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman(number)+'.</span>'+titleHTML;
