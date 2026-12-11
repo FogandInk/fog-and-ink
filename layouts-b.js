@@ -14,7 +14,7 @@
   const VIDEO_SLOT='<!--fog-b-video-->';
   const HOME='https://fogandink.github.io/fog-and-ink/';
 
-  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록'};
+  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록',theatre:'연극 프로그램',casefile:'사건 기록부'};
 
   const esc=value=>L().escapeHTML(String(value==null?'':value));
   const lines=value=>esc(value).replace(/\n/g,'<br>');
@@ -214,7 +214,60 @@
       chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:400;font-style:italic;line-height:1.6;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  const DESIGNS={news,music,diary,cinema,journey,plate};
+  const hasCast=draft=>(Array.isArray(draft.characters)?draft.characters:[]).some(c=>c&&(has(c.name)||has(c.description)||has(c.image)));
+  const modelSpans=(draft,o)=>{
+    const pairs=[['mainModel',draft.mainModel],['secondaryModel',draft.secondaryModel]],out=pairs.filter(([,v])=>has(v)).map(([key,value])=>'<span'+field(o,key)+'>'+lines(String(value).trim())+'</span>');
+    if(o.preview)for(const [key,value] of pairs)if(!has(value))out.push('<span'+field(o,key)+'></span>');
+    return out.join('').replace(/<\/span><span/g,'</span> · <span').replace(/ · (<span[^>]*><\/span>)/g,' $1');
+  };
+
+  /* ───────── G · 연극 프로그램 (group B only) ───────── */
+  function theatre(draft,t,image,o){
+    const ms=L().mastheadSettings(draft),tags=tagsOf(draft);
+    const when=[['date',lines(draft.date)],['location',lines(draft.location)]].filter(([,v])=>v).map(([key,value])=>'<span'+field(o,key)+'>'+value+'</span>');
+    const header='<div style="text-align:center;'+caps(10,t.muted,'letter-spacing:4px;')+'">THEATRE OF</div>'
+      +'<div'+field(o,'paperName')+' style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:normal;letter-spacing:1px;line-height:'+ms.mastheadLineHeight+';text-align:center;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'
+      +'<div style="margin:4px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:13px;font-style:italic;line-height:1.8;letter-spacing:.4px;color:'+t.muted+';overflow-wrap:anywhere;">'+(when.length?'Tonight, '+when.join(' · '):'Tonight')+(has(draft.issue)?' · Programme No. <span'+field(o,'issue')+'>'+lines(draft.issue)+'</span>':'')+'</div>'
+      +double(t,'14px 0 0');
+    const bill='<div style="margin:24px 0 0;text-align:center;">'
+      +'<div style="'+caps(10,t.accent,'letter-spacing:4px;overflow-wrap:anywhere;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'FOR ONE NIGHT ONLY')+'</div>'
+      +'<div'+field(o,'title')+' style="margin:6px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.3;letter-spacing:-1px;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
+      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:8px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
+      +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;'+caps(9,t.muted,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">'+tags.map(tag=>esc(tag)).join(' &nbsp;<span style="color:'+t.accent+';">&#10022;</span>&nbsp; ')+'</div>':'')
+      +'</div>'+fleuron(t,'&#10022;','14px 0 0');
+    const models=modelSpans(draft,o),script=models||has(draft.prompt)||o.preview?'<div style="margin:14px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.8;letter-spacing:.3px;color:'+t.muted+';overflow-wrap:anywhere;">'
+      +(models?'Script by <span style="font-style:normal;color:'+t.ink+';">'+models+'</span>':'')
+      +(has(draft.prompt)||o.preview?(models?' &nbsp;·&nbsp; ':'')+'Staged with <span'+field(o,'prompt')+' style="font-style:normal;color:'+t.ink+';">'+lines(String(draft.prompt||'').trim())+'</span>':'')+'</div>':'';
+    const cast=hasCast(draft)?'<div style="margin:28px 0 0;text-align:center;'+caps(11,t.ink,'letter-spacing:4px;')+'">DRAMATIS PERSONÆ</div>'+hair(t,'8px 0 0'):'';
+    return {frame:PLAIN,top:header+bill+VIDEO_SLOT+framed(image,draft,t,'20px 0 0')+script+cast,footer:finis(draft,t,o,'THE CURTAIN FALLS'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:22px;font-weight:600;font-style:normal;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
+  }
+
+  /* ───────── H · 사건 기록부 (group B only) ───────── */
+  function casefile(draft,t,image,o){
+    const ms=L().mastheadSettings(draft),tags=tagsOf(draft),name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
+    const stamp='<span style="display:inline-block;padding:6px 12px;border:2px solid '+t.accent+';'+caps(12,t.accent,'letter-spacing:3px;font-weight:700;line-height:1.5;white-space:nowrap;')+'">CASE No. <span'+field(o,'issue')+'>'+(has(draft.issue)?lines(draft.issue):'—')+'</span></span>';
+    const stampRoom=Math.min(280,Math.round(30+10*('CASE No. '+(has(draft.issue)?String(draft.issue).trim():'—')).length)),head='<div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">CONFIDENTIAL</div><div'+field(o,'paperName')+' style="margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:700;font-style:normal;letter-spacing:1px;line-height:'+ms.mastheadLineHeight+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div><div style="margin:2px 0 0;'+caps(10,t.muted,'letter-spacing:3px;')+'">CASE FILES &amp; DEPOSITIONS</div>';
+    const header='<div style="margin:0;text-align:left;">'
+      +'<div style="display:inline-block;vertical-align:middle;width:100%;max-width:'+Math.max(200,contentWidth(draft)-stampRoom-8)+'px;box-sizing:border-box;margin:0;padding:0 12px 0 0;">'+head+'</div>'
+      +'<div style="display:inline-block;vertical-align:middle;width:'+stampRoom+'px;box-sizing:border-box;margin:0;padding:8px 0;text-align:left;">'+stamp+'</div>'
+      +'</div>'+double(t,'14px 0 0');
+    const box=(label,key,value,width)=>cell('<div style="'+caps(8,t.muted,'letter-spacing:1.5px;')+'">'+label+'</div><div'+(key?field(o,key):'')+' style="font-family:'+LATIN_SERIF+';font-size:14px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:'+width+';padding:8px 10px;border:1px solid '+t.line+';');
+    const facts=table([box('DATE OF INCIDENT','date',lines(draft.date),'34%'),box('PLACE','location',lines(draft.location),'33%'),box('FILED BY','authorName',esc(name),'33%')],'margin:16px 0 0;');
+    const matter='<div style="margin:24px 0 0;">'
+      +'<div style="'+caps(10,t.accent,'letter-spacing:3px;overflow-wrap:anywhere;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'IN THE MATTER OF')+'</div>'
+      +'<div'+field(o,'title')+' style="margin:4px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.3;letter-spacing:-1px;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
+      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
+      +(tags.length?'<div style="margin:8px 0 0;'+caps(9,t.muted,'letter-spacing:1.5px;overflow-wrap:anywhere;')+'">FILED UNDER &nbsp;—&nbsp; <span'+field(o,'tags')+' style="color:'+t.ink+';">'+tags.map(tag=>esc(tag)).join(' · ')+'</span></div>':'')
+      +'</div>';
+    const exhibit=image?framed(image,draft,t,'20px 0 0')+'<div style="margin:8px 0 0;'+caps(9,t.muted,'letter-spacing:1.5px;')+'">EXHIBIT A &nbsp;—&nbsp; <span style="font-style:italic;letter-spacing:.3px;">photograph recovered at the scene</span></div>':'';
+    const tools=hasModels(draft)?table(modelRows(draft).map(([label,value,key],index)=>box(label.toUpperCase(),key,lines(String(value||'').trim()),index?'33%':'34%')),'margin:20px 0 0;'):'';
+    const persons=hasCast(draft)?'<div style="margin:26px 0 0;'+caps(10,t.ink,'letter-spacing:3px;')+'">PERSONS OF INTEREST</div>'+hair(t,'6px 0 0'):'';
+    return {frame:PLAIN,top:header+facts+matter+VIDEO_SLOT+exhibit+tools+persons,footer:finis(draft,t,o,'CASE REMAINS OPEN'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:600;font-style:normal;line-height:1.6;text-align:left;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
+  }
+
+  const DESIGNS={news,music,diary,cinema,journey,plate,theatre,casefile};
   function pieces(draft,t,image,options={}){
     const design=DESIGNS[draft.layoutType]||news,o={preview:!!options.preview};
     const result=design(draft,t,image,o);
@@ -230,10 +283,10 @@
   }
   function chapterTitleStyle(draft,t){return (DESIGNS[draft.layoutType]||news)(draft,t,'',{preview:false}).chapter;}
   function chapterLabelHTML(draft,titleHTML,number,t){
+    if(draft.layoutType==='theatre')return '<span aria-hidden="true" style="display:block;margin:0 0 2px;'+caps(10,t.accent,'letter-spacing:4px;line-height:1.6;')+'">ACT '+roman(number)+'</span>'+titleHTML;
+    if(draft.layoutType==='casefile')return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;'+caps(10,t.accent,'letter-spacing:3px;')+'">STATEMENT '+roman(number)+'.</span>'+titleHTML;
     if(draft.layoutType!=='journey')return titleHTML;
-    let roman='',rest=number;
-    for(const [value,mark] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(rest>=value){roman+=mark;rest-=value;}
-    return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman+'.</span>'+titleHTML;
+    return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman(number)+'.</span>'+titleHTML;
   }
   /* Pages whose header already ends on a rule (the model table or notes) don't
      need the story's own opening rule when no character cards sit in between. */
