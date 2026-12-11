@@ -505,6 +505,7 @@ let groupBFrameProps=[];
 function clearGroupBFrame(){const sheet=$('newspaper');for(const prop of groupBFrameProps)sheet.style.removeProperty(prop);groupBFrameProps=[];}
 function renderGroupBLayout(t){
   const sheet=$('newspaper'),active=isGroupB();
+  if(active&&['theatre','casefile'].includes(draft.layoutType)){if(draft.chapter.trim())$('chapter-view').innerHTML=chapterLabelHTML(draft.chapter,1,t);$('chapter-collapse-view').innerHTML=chapterLabelHTML(draft.chapter||'이야기',1,t);}
   let top=$('group-b-top'),footer=$('group-b-footer');
   if(top&&top.contains($('video-section')))document.querySelector('.paper-header').after($('video-section'));
   sheet.classList.toggle('group-b',active);
