@@ -14,7 +14,7 @@
   const VIDEO_SLOT='<!--fog-b-video-->';
   const HOME='https://fogandink.github.io/fog-and-ink/';
 
-  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록',theatre:'연극 프로그램',casefile:'사건 기록부'};
+  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록',theatre:'연극 프로그램',casefile:'사건 기록부',envelope:'봉투 서신'};
 
   const esc=value=>L().escapeHTML(String(value==null?'':value));
   const lines=value=>esc(value).replace(/\n/g,'<br>');
@@ -263,7 +263,41 @@
       chapter:'font-family:'+titleFont(draft)+';font-size:20px;font-weight:600;font-style:normal;line-height:1.6;text-align:left;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  const DESIGNS={news,music,diary,cinema,journey,plate,theatre,casefile};
+  /* ───────── I · 봉투 서신 (group B only) ───────── */
+  function envelope(draft,t,image,o){
+    const ms=L().mastheadSettings(draft),tags=tagsOf(draft),name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
+    const stripe=margin=>'<div aria-hidden="true" style="margin:'+margin+';height:0;padding:0;border:0;border-top:2px dashed '+t.accent+';background-color:'+t.line+';font-size:0;line-height:0;">&nbsp;</div>';
+    const stamp='<span style="display:inline-block;width:66px;height:80px;box-sizing:border-box;padding:3px;border:1px dashed '+t.line+';vertical-align:top;"><span style="display:block;height:72px;box-sizing:border-box;border:1px solid '+t.line+';text-align:center;"><span style="display:block;margin:10px 0 0;'+caps(8,t.accent,'letter-spacing:1px;line-height:1.4;')+'">ONE<br>PENNY</span><span style="display:block;margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:17px;line-height:1.2;color:'+t.accent+';">&#10086;</span></span></span>';
+    const postmark='<span style="display:inline-block;width:72px;height:72px;box-sizing:border-box;margin:14px 0 0 -16px;border:1px solid '+t.muted+';border-radius:50%;text-align:center;vertical-align:top;"><span style="display:block;margin:15px 5px 0;'+caps(7,t.muted,'letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere;')+'">'+(has(draft.location)?esc(String(draft.location).toUpperCase().slice(0,14)):'FOG &amp; INK')+'<br>'+esc(String(draft.date||'').slice(0,14))+'</span></span>';
+    const bars='<span aria-hidden="true" style="display:inline-block;width:40px;margin:30px 0 0 2px;vertical-align:top;">'+[0,1,2,3].map(()=>'<span style="display:block;height:0;margin:0 0 5px;padding:0;border:0;border-top:1px solid '+t.muted+';font-size:0;line-height:0;">&nbsp;</span>').join('')+'</span>';
+    const postWidth=166,head='<div style="'+caps(9,t.muted,'letter-spacing:3px;')+'">CORRESPONDENCE'+(has(draft.issue)||o.preview?' &nbsp;·&nbsp; No. <span'+field(o,'issue')+'>'+lines(draft.issue)+'</span>':'')+'</div>'
+      +'<div'+field(o,'paperName')+' style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:'+ms.mastheadSize+'px;font-weight:600;font-style:italic;letter-spacing:-.5px;line-height:'+ms.mastheadLineHeight+';color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.paperName||'FOG & INK')+'</div>'
+      +'<div style="margin:8px 0 0;"><span style="display:inline-block;padding:3px 8px;border:1px solid '+t.accent+';'+caps(8,t.accent,'letter-spacing:2px;line-height:1.5;')+'">PAR AVION &nbsp;·&nbsp; BY AIR MAIL</span></div>';
+    const header='<div style="margin:0;text-align:left;font-size:0;">'
+      +'<div style="display:inline-block;vertical-align:top;width:100%;max-width:'+Math.max(200,contentWidth(draft)-postWidth-8)+'px;box-sizing:border-box;margin:0;padding:0 12px 10px 0;font-size:14px;">'+head+'</div>'
+      +'<div style="display:inline-block;vertical-align:top;width:'+postWidth+'px;margin:0;white-space:nowrap;font-size:14px;">'+stamp+postmark+bars+'</div></div>';
+    const addressLine=(key,value,size,color)=>'<div'+(key?field(o,key):'')+' style="margin:0;padding:5px 0 4px;border:0;border-bottom:1px solid '+t.line+';font-family:'+LATIN_SERIF+';font-size:'+size+'px;font-style:italic;line-height:1.6;color:'+color+';overflow-wrap:anywhere;">'+(value||'&nbsp;')+'</div>';
+    const addressee='<div style="width:100%;max-width:340px;margin:22px 0 0 auto;">'
+      +'<div style="'+caps(9,t.muted,'letter-spacing:3px;')+'">TO</div>'
+      +addressLine('storyLabel',has(draft.storyLabel)?lines(draft.storyLabel):'A Reader',20,t.ink)
+      +addressLine('location',lines(draft.location),13,t.muted)
+      +addressLine('date',lines(draft.date),13,t.muted)+'</div>';
+    const heading='<div'+field(o,'title')+' style="margin:28px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:italic;line-height:1.3;letter-spacing:-.5px;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
+      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
+      +(tags.length?'<div'+field(o,'tags')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>'#'+esc(tag)).join(' &nbsp;')+'</div>':'');
+    const enclosed=image?framed(image,draft,t,'22px 0 0')+'<div style="margin:8px 0 0;text-align:center;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;letter-spacing:.3px;line-height:1.8;color:'+t.muted+';">— enclosed with this letter —</div>':'';
+    const models=modelRows(draft).filter(([,value])=>has(value)||o.preview).map(([,value,key])=>'<span'+field(o,key)+'>'+lines(String(value||'').trim())+'</span>');
+    const sign='<div style="margin:26px 0 0;text-align:right;">'
+      +'<div style="font-family:'+LATIN_SERIF+';font-size:14px;font-style:italic;line-height:1.7;color:'+t.muted+';">Yours faithfully,</div>'
+      +(name||o.preview?'<div'+field(o,'authorName')+' style="margin:0;font-family:'+LATIN_SERIF+';font-size:18px;font-style:italic;line-height:1.6;color:'+t.ink+';overflow-wrap:anywhere;">'+esc(name)+'</div>':'')
+      +(models.length?'<div style="margin:4px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.7;color:'+t.muted+';overflow-wrap:anywhere;">written with '+models.join(' · ').replace(/ · (<span[^>]*><\/span>)/g,' $1')+'</div>':'')+'</div>';
+    const home='<a href="'+HOME+'" target="_blank" rel="noopener noreferrer" style="text-decoration:none;"><span style="'+caps(10,t.accent,'letter-spacing:4px;')+'">FOG &amp; INK</span></a>';
+    const footer='<div style="margin:'+footGap(draft)+'px 0 0;text-align:center;">'+stripe('0 0 14px')+'<div style="'+caps(10,t.muted,'letter-spacing:4px;')+'">SEALED &amp; SENT BY '+home+'</div></div>';
+    return {frame:PLAIN,top:stripe('0 0 18px')+header+addressee+stripe('24px 0 0')+heading+VIDEO_SLOT+enclosed,sign,footer,
+      chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:italic;line-height:1.6;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
+  }
+
+  const DESIGNS={news,music,diary,cinema,journey,plate,theatre,casefile,envelope};
   function pieces(draft,t,image,options={}){
     const design=DESIGNS[draft.layoutType]||news,o={preview:!!options.preview};
     const result=design(draft,t,image,o);
@@ -275,7 +309,7 @@
   }
   function pageHTML(draft,t,image,parts={}){
     const p=pieces(draft,t,image,{video:parts.video});
-    return '<div style="'+frameStyle(draft,t,p.frame)+'">'+p.top+(parts.characters||'')+(parts.story||'')+(parts.additional||'')+(parts.comment||'')+p.footer+'</div>';
+    return '<div style="'+frameStyle(draft,t,p.frame)+'">'+p.top+(parts.characters||'')+(parts.story||'')+(parts.additional||'')+(p.sign||'')+(parts.comment||'')+p.footer+'</div>';
   }
   function chapterTitleStyle(draft,t){return (DESIGNS[draft.layoutType]||news)(draft,t,'',{preview:false}).chapter;}
   function chapterLabelHTML(draft,titleHTML,number,t){

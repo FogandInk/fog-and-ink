@@ -20,6 +20,7 @@
 | F · 표본 도록 (그룹 B 전용) | PLATE 번호, Fig. 1 사진 캡션, No. 카탈로그 카드(작성자·모델·프롬프트·분류) |
 | G · 연극 프로그램 (그룹 B 전용) | FOR ONE NIGHT ONLY 공연 제목, Script by 크레딧, DRAMATIS PERSONÆ 아래 캐릭터 카드, ACT 장 번호 |
 | H · 사건 기록부 (그룹 B 전용) | CASE No. 도장, 사건 일시·장소·작성자 칸, EXHIBIT A 사진, 모델 칸, PERSONS OF INTEREST 아래 캐릭터 카드, STATEMENT 장 번호 |
+| I · 봉투 서신 (그룹 B 전용) | 항공우편 띠, 우표·소인, TO 수신인 칸, 동봉 사진, 본문 뒤 Yours faithfully 서명 |
 
 그룹 B는 입력값과 팔레트, 사진·캐릭터·본문·코멘트 설정을 그룹 A와 함께 씁니다. 그룹을 바꿔도 내용은 그대로 유지됩니다. 그룹 B의 제호·제목·사진·모델 정보·꼬리말은 `layouts-b.js`가 만들며, 아카라이브 HTML 가이드 기준(flex·grid·gap·position·overflow·opacity 미사용, table·inline-block 배치)을 따릅니다.
 
