@@ -352,6 +352,8 @@
   /* Pages whose header already ends on a rule (the model table or notes) don't
      need the story's own opening rule when no character cards sit in between. */
   const closesWithRule=draft=>['news','journey','diary'].includes(draft.layoutType)&&hasModels(draft);
-  const api={NAMES,pieces,pageHTML,frameStyle,chapterTitleStyle,chapterLabelHTML,closesWithRule};
+  /* Space above the story's opening rule when no character cards sit between it and the header. */
+  const storyGap=draft=>draft.layoutType==='starchart'?16:30;
+  const api={NAMES,pieces,pageHTML,frameStyle,chapterTitleStyle,chapterLabelHTML,closesWithRule,storyGap};
   root.FogLayoutsB=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
