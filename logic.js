@@ -1928,6 +1928,11 @@
   petitHapeno:{name:'하페노',note:'먹빛 회색 털 · 은색과 정박의 불빛',colors:["#242427", "#f6f4ef", "#e3b866", "#a9b5c3", "#4a494e"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠위키 이웃 도감',sourceURL:'https://petitwiki.xyz/dogam/neighbor/1017',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
   petitTika:{name:'티카',note:'크림색 알파카 · 연두빛 귀와 올리브',colors:["#fbf3e8", "#2a241a", "#66721c", "#78603e", "#e1d58c"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠위키 이웃 도감',sourceURL:'https://petitwiki.xyz/dogam/neighbor/1018',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
   petitHaok:{name:'하옥',note:'흰 깃털과 먹색 · 붉은 정수리',colors:["#f7f7f4", "#1f2123", "#a23a34", "#5e5a5c", "#d6d6d3"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠위키 이웃 도감',sourceURL:'https://petitwiki.xyz/dogam/neighbor/1019',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
+  petitElshashani:{name:'엘샤샤니',note:'딸기우유빛 토끼털 · 검은 치마와 별 장식',colors:["#fff1f2", "#3a2a2e", "#c03f5b", "#6a4a50", "#f4c2c9"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠플래닛 공식 캐릭터 일러스트',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
+  petitMobai:{name:'모바이',note:'흰 양치기견 털 · 비취색 저고리와 주황 단추',colors:["#f5f8f3", "#23251f", "#2b7656", "#ad5a35", "#cfe2d5"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠플래닛 공식 캐릭터 일러스트',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
+  petitGlenn:{name:'글렌',note:'황금빛 다람쥐털 · 밤색 모자와 택배 상자',colors:["#fff6dd", "#33241a", "#8a5820", "#6b4a35", "#ecd48c"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠플래닛 공식 캐릭터 일러스트',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
+  petitMors:{name:'모르스',note:'청회색 피부 · 흰 가운과 청록 조끼, 노란 띠',colors:["#263234", "#f3f1ea", "#e1c25a", "#77c3c8", "#4b5d60"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠플래닛 공식 캐릭터 일러스트',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
+  petitTrixie:{name:'트릭시',note:'검은 단발 · 푸른 꽃잎과 연보랏빛',colors:["#f3f4ff", "#262a3a", "#4a5fb4", "#9a4f98", "#cdd3f2"],category:'캐릭터 팔레트',series:'쁘띠플래닛',sourceName:'쁘띠플래닛 공식 캐릭터 일러스트',bg:0,ink:1,accent:2,thought:3,tint:4,line:4,muted:4,original:true,dialogueSaturation:.97},
   "sandrone": {
     "name": "산드로네",
     "note": "흰색 의상 · 먹색과 붉은 리본",
@@ -2481,6 +2486,7 @@ akFiammetta:{"name":"피아메타","note":"붉은 주황 머리·검은 장비·
         return(a.releaseDate||'9999-12-31').localeCompare(b.releaseDate||'9999-12-31');
       });
     }
+    for(const name of ['쁘띠플래닛'])if(series.has(name)){const items=series.get(name);series.delete(name);series.set(name,items);}
     return Array.from(series.values()).flat();
   }
   function paletteCategory(key){return key==='transparent'||key==='custom'?'커스텀 팔레트':PALETTES[key]?.category|| (PALETTES[key]?.sourceURL?'브랜드 팔레트 1':isDarkColor(THEMES[key]?.bg||'#ffffff')?'다크 모드':'라이트 모드');}
