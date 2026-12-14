@@ -563,7 +563,7 @@ function render(){
   move($('image-position-fields'),$('image-size-group'));
   $('image-position-group').hidden=true;$('image-size-group').querySelector('summary strong').textContent='크기·확대·위치';
   $('music-zoom-control').hidden=false;$('image-zoom').value=zoom;$('image-zoom-value').textContent=zoom+'%';$('image-position-x').value=x;$('image-position-x-value').textContent=x+'%';
-  const bFrameControl=isGroupB()&&['news','journey',...B_ONLY_TYPES].includes(draft.layoutType)&&draft.layoutType!=='starchart';for(const type of B_ONLY_TYPES){const option=$('layout-type').querySelector('option[value="'+type+'"]');option.hidden=option.disabled=!isGroupB();}$('b-photo-frame-control').hidden=!bFrameControl;$('image-rounded-control').hidden=!squareCover;$('image-frame-group').hidden=!diaryCover;$('diary-photo-size-settings').hidden=!diaryCover;
+  const bFrameControl=isGroupB()&&['news','journey',...B_ONLY_TYPES].includes(draft.layoutType);for(const type of B_ONLY_TYPES){const option=$('layout-type').querySelector('option[value="'+type+'"]');option.hidden=option.disabled=!isGroupB();}$('b-photo-frame-control').hidden=!bFrameControl;$('image-rounded-control').hidden=!squareCover;$('image-frame-group').hidden=!diaryCover;$('diary-photo-size-settings').hidden=!diaryCover;
   $('image-limit').closest('label').hidden=squareCover||cinemaCover||journeyCover;$('image-height-controls').hidden=squareCover;$('image-height-setting').hidden=squareCover||(!cinemaCover&&!journeyCover&&!draft.imageLimited);
   document.querySelector('label[for="image-zoom"]').firstChild.textContent=(squareCover?'앨범 커버 확대':'이미지 확대')+' ';
   $('music-zoom-control').querySelector('.field-hint').textContent='사진 틀은 유지하고 안쪽 이미지를 100–300%로 확대합니다. 위치는 아래에서 조절하세요.';

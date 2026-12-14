@@ -318,9 +318,7 @@
       +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
       +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;letter-spacing:1px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>esc(tag)).join(' <span style="color:'+t.accent+';">&nbsp;&#10022;&nbsp;</span> ')+'</div>':'')
       +'</div>';
-    /* Eyepiece brackets sit above and below the photo, so the photo keeps its full width. */
-    const bracket=edge=>table([cell('&nbsp;','width:16px;height:10px;font-size:0;line-height:0;border-'+edge+':1px solid '+t.accent+';border-left:1px solid '+t.accent+';'),cell('&nbsp;','font-size:0;line-height:0;'),cell('&nbsp;','width:16px;height:10px;font-size:0;line-height:0;border-'+edge+':1px solid '+t.accent+';border-right:1px solid '+t.accent+';')]);
-    const view=image?'<div style="margin:22px 0 0;">'+bracket('top')+framed(image,{...draft,bPhotoFrame:false},t,'4px 0 4px')+bracket('bottom')
+    const view=image?'<div style="margin:22px 0 0;">'+framed(image,draft,t,'0')
       +'<div style="margin:8px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:3px;overflow-wrap:anywhere;')+'">FIELD OF VIEW'+(has(draft.location)?' &nbsp;·&nbsp; '+esc(String(draft.location).toUpperCase()):'')+'</div></div>':'';
     const line=(label,key,value)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;"><span style="'+caps(8,t.muted,'letter-spacing:1.5px;')+'">'+label+'</span> &nbsp;<span'+field(o,key)+'>'+value+'</span></div>';
     const notes=[['CHARTED BY','authorName',esc(name)],['LENS','mainModel',lines(String(draft.mainModel||'').trim())],['SECOND LENS','secondaryModel',lines(String(draft.secondaryModel||'').trim())],['NOTES','prompt',lines(String(draft.prompt||'').trim())]].filter(([,,value])=>value||o.preview).map(([label,key,value])=>line(label,key,value)).join('');
