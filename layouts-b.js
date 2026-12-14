@@ -319,10 +319,11 @@
       +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;letter-spacing:1px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>esc(tag)).join(' <span style="color:'+t.accent+';">&nbsp;&#10022;&nbsp;</span> ')+'</div>':'')
       +'</div>';
     const view=image?'<div style="margin:22px 0 0;">'+framed(image,draft,t,'0')
-      +'<div style="margin:8px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:3px;overflow-wrap:anywhere;')+'">FIELD OF VIEW'+(has(draft.location)?' &nbsp;·&nbsp; '+esc(String(draft.location).toUpperCase()):'')+'</div></div>':'';
-    const line=(label,key,value)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;"><span style="'+caps(8,t.muted,'letter-spacing:1.5px;')+'">'+label+'</span> &nbsp;<span'+field(o,key)+'>'+value+'</span></div>';
+      +'<div style="margin:10px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:3px;overflow-wrap:anywhere;')+'">FIELD OF VIEW'+(has(draft.location)?' &nbsp;·&nbsp; '+esc(String(draft.location).toUpperCase()):'')+'</div></div>':'';
+    /* Labels right-aligned and values left-aligned on the page's centre line, so every row shares one axis and baseline. */
+    const line=(label,key,value)=>'<tr style="border:0;"><td style="width:50%;border:0;padding:3px 9px 3px 0;text-align:right;vertical-align:baseline;'+caps(8,t.muted,'letter-spacing:1.5px;line-height:1.6;white-space:nowrap;')+'">'+label+'</td><td'+field(o,key)+' style="width:50%;border:0;padding:3px 0 3px 9px;text-align:left;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.6;color:'+t.ink+';overflow-wrap:anywhere;">'+value+'</td></tr>';
     const notes=[['CHARTED BY','authorName',esc(name)],['LENS','mainModel',lines(String(draft.mainModel||'').trim())],['SECOND LENS','secondaryModel',lines(String(draft.secondaryModel||'').trim())],['NOTES','prompt',lines(String(draft.prompt||'').trim())]].filter(([,,value])=>value||o.preview).map(([label,key,value])=>line(label,key,value)).join('');
-    return {frame:PLAIN,top:header+heading+VIDEO_SLOT+view+(notes?'<div style="margin:18px 0 0;text-align:center;">'+notes+'</div>':''),footer:finis(draft,t,o,'CLEAR SKIES'),
+    return {frame:PLAIN,top:header+heading+VIDEO_SLOT+view+(notes?'<table style="width:100%;border-collapse:collapse;border:0;margin:16px 0 0;"><tbody>'+notes+'</tbody></table>':''),footer:finis(draft,t,o,'CLEAR SKIES'),
       chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:normal;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
