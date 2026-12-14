@@ -303,7 +303,7 @@
     const dot=(size,color,top,side)=>'<span style="display:inline-block;width:'+size+'px;height:'+size+'px;margin:'+top+'px '+side+'px 0;vertical-align:top;border-radius:50%;background-color:'+color+';font-size:0;line-height:0;">&nbsp;</span>';
     const stars=lit=>'<div aria-hidden="true" style="height:20px;margin:0;text-align:center;font-size:0;line-height:0;white-space:nowrap;">'+[[3,2,13],[2,12,10],[4,6,17],[2,15,8],[3,1,20],[2,10,11],[4,4,15],[2,14,9],[3,8,16]].map(([size,top,side],i)=>dot(size,i===lit?t.accent:t.muted,top,side)).join('')+'</div>';
     /* The words inside the dial stay fixed so a long paper name never spills out of the circle. */
-    const dial='<div style="margin:18px 0;text-align:center;"><div style="display:inline-block;width:250px;height:250px;box-sizing:border-box;padding:7px;border:1px solid '+t.line+';border-radius:50%;vertical-align:top;">'
+    const dial='<div'+(o.preview?' data-b-anchor':'')+' style="margin:18px 0;text-align:center;"><div style="display:inline-block;width:250px;height:250px;box-sizing:border-box;padding:7px;border:1px solid '+t.line+';border-radius:50%;vertical-align:top;">'
       +'<div style="height:234px;box-sizing:border-box;padding:0;border:1px solid '+t.accent+';border-radius:50%;text-align:center;">'
       +'<table style="width:100%;height:232px;border-collapse:collapse;border:0;margin:0;"><tbody><tr style="border:0;"><td style="border:0;padding:8px 16px 0;text-align:center;vertical-align:middle;">'
       +'<div style="'+caps(9,t.muted,'letter-spacing:3px;white-space:nowrap;')+'">CHART No. <span'+field(o,'issue')+'>'+(has(draft.issue)?esc(String(draft.issue).trim().slice(0,8)):'I')+'</span></div>'

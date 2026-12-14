@@ -1173,8 +1173,10 @@ function attachPreviewEditor(){
   activePreviewEdit.target=target;
   const summary=target.closest('summary'),shared=target.closest('.model-info,.folio');
   const anchor=summary||shared||target;
-  target.classList.add(previewSizeConfig(activePreviewEdit.ref)?'preview-sizing-target':summary||shared?'preview-editing-target':'preview-replaced');
-  anchor.insertAdjacentElement('afterend',activePreviewEdit.panel);
+  const floatHost=target.closest('[data-b-anchor]');
+  if(floatHost){target.classList.add('preview-editing-target');activePreviewEdit.panel.classList.add('preview-inline-float');floatHost.appendChild(activePreviewEdit.panel);}
+  else{target.classList.add(previewSizeConfig(activePreviewEdit.ref)?'preview-sizing-target':summary||shared?'preview-editing-target':'preview-replaced');
+  anchor.insertAdjacentElement('afterend',activePreviewEdit.panel);}
   const dividerSelect=activePreviewEdit.panel.querySelector('[data-preview-divider]');if(dividerSelect)dividerSelect.value=draft.dividerStyle;
   const slider=activePreviewEdit.panel.querySelector('[data-preview-size]');if(slider){slider.value=draft[slider.dataset.previewSize];activePreviewEdit.panel.querySelector('.preview-size-control output').textContent=slider.value+'px';}
   const foldInput=activePreviewEdit.panel.querySelector('[data-preview-fold]'),foldSetting=previewFoldSetting(activePreviewEdit.ref);
