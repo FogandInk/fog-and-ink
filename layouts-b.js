@@ -14,7 +14,7 @@
   const VIDEO_SLOT='<!--fog-b-video-->';
   const HOME='https://fogandink.github.io/fog-and-ink/';
 
-  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록',theatre:'연극 프로그램',casefile:'사건 기록부',envelope:'봉투 서신'};
+  const NAMES={news:'석간 신문',music:'음악회 프로그램',diary:'개인 일지',cinema:'극장 플레이빌',journey:'여행 일지',plate:'표본 도록',theatre:'연극 프로그램',casefile:'사건 기록부',envelope:'봉투 서신',starchart:'천문 관측일지'};
 
   const esc=value=>L().escapeHTML(String(value==null?'':value));
   const lines=value=>esc(value).replace(/\n/g,'<br>');
@@ -297,7 +297,37 @@
       chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:italic;line-height:1.6;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
   }
 
-  const DESIGNS={news,music,diary,cinema,journey,plate,theatre,casefile,envelope};
+  /* ───────── J · 천문 관측일지 (group B only) ───────── */
+  function starchart(draft,t,image,o){
+    const tags=tagsOf(draft),name=String(draft.authorName||'').replace(/\s+/g,' ').trim().slice(0,60);
+    const dot=(size,color,top,side)=>'<span style="display:inline-block;width:'+size+'px;height:'+size+'px;margin:'+top+'px '+side+'px 0;vertical-align:top;border-radius:50%;background-color:'+color+';font-size:0;line-height:0;">&nbsp;</span>';
+    const stars=lit=>'<div aria-hidden="true" style="height:20px;margin:0;text-align:center;font-size:0;line-height:0;white-space:nowrap;">'+[[3,2,13],[2,12,10],[4,6,17],[2,15,8],[3,1,20],[2,10,11],[4,4,15],[2,14,9],[3,8,16]].map(([size,top,side],i)=>dot(size,i===lit?t.accent:t.muted,top,side)).join('')+'</div>';
+    /* The words inside the dial stay fixed so a long paper name never spills out of the circle. */
+    const dial='<div style="margin:8px 0;text-align:center;"><div style="display:inline-block;width:250px;height:250px;box-sizing:border-box;padding:7px;border:1px solid '+t.line+';border-radius:50%;vertical-align:top;">'
+      +'<div style="height:234px;box-sizing:border-box;padding:64px 16px 0;border:1px solid '+t.accent+';border-radius:50%;text-align:center;">'
+      +'<div style="'+caps(9,t.muted,'letter-spacing:3px;white-space:nowrap;')+'">CHART No. <span'+field(o,'issue')+'>'+(has(draft.issue)?esc(String(draft.issue).trim().slice(0,8)):'I')+'</span></div>'
+      +'<div style="margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:32px;font-weight:400;font-style:italic;letter-spacing:0;line-height:1.15;color:'+t.ink+';white-space:nowrap;">FOG &amp; INK</div>'
+      +'<div'+field(o,'date')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.6;color:'+t.muted+';overflow-wrap:anywhere;">'+esc(String(draft.date||'').replace(/\s+/g,' ').trim().slice(0,24))+'</div>'
+      +'</div></div></div>';
+    const from=has(draft.location)||o.preview?'A Chart of the Heavens, as observed from <span'+field(o,'location')+'>'+lines(draft.location)+'</span>':'A Chart of the Heavens';
+    const header=stars(0)+dial+stars(4)+motto(t,from,'16px 0 0')+double(t,'16px 0 0');
+    const heading='<div style="margin:26px 0 0;text-align:center;">'
+      +'<div style="'+caps(9,t.accent,'letter-spacing:3px;overflow-wrap:anywhere;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'CONSTELLATION')+'</div>'
+      +'<div'+field(o,'title')+' style="margin:4px 0 0;font-family:'+titleFont(draft)+';font-size:'+titleSize(draft)+'px;font-weight:600;font-style:normal;line-height:1.3;letter-spacing:-1px;color:'+t.ink+';overflow-wrap:anywhere;">'+lines(draft.title||'제목 없는 이야기')+'</div>'
+      +(has(draft.subtitle)?'<div'+field(o,'subtitle')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:15px;font-style:italic;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+lines(draft.subtitle)+'</div>':'')
+      +(tags.length?'<div'+field(o,'tags')+' style="margin:10px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;letter-spacing:1px;line-height:1.8;color:'+t.muted+';overflow-wrap:anywhere;">'+tags.map(tag=>esc(tag)).join(' <span style="color:'+t.accent+';">&nbsp;&#10022;&nbsp;</span> ')+'</div>':'')
+      +'</div>';
+    /* Eyepiece brackets sit above and below the photo, so the photo keeps its full width. */
+    const bracket=edge=>table([cell('&nbsp;','width:16px;height:10px;font-size:0;line-height:0;border-'+edge+':1px solid '+t.accent+';border-left:1px solid '+t.accent+';'),cell('&nbsp;','font-size:0;line-height:0;'),cell('&nbsp;','width:16px;height:10px;font-size:0;line-height:0;border-'+edge+':1px solid '+t.accent+';border-right:1px solid '+t.accent+';')]);
+    const view=image?'<div style="margin:22px 0 0;">'+bracket('top')+framed(image,draft,t,'4px 0 4px')+bracket('bottom')
+      +'<div style="margin:8px 0 0;text-align:center;'+caps(9,t.muted,'letter-spacing:3px;overflow-wrap:anywhere;')+'">FIELD OF VIEW'+(has(draft.location)?' &nbsp;·&nbsp; '+esc(String(draft.location).toUpperCase()):'')+'</div></div>':'';
+    const line=(label,key,value)=>'<div style="margin:0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.9;color:'+t.ink+';overflow-wrap:anywhere;"><span style="'+caps(8,t.muted,'letter-spacing:1.5px;')+'">'+label+'</span> &nbsp;<span'+field(o,key)+'>'+value+'</span></div>';
+    const notes=[['CHARTED BY','authorName',esc(name)],['LENS','mainModel',lines(String(draft.mainModel||'').trim())],['SECOND LENS','secondaryModel',lines(String(draft.secondaryModel||'').trim())],['NOTES','prompt',lines(String(draft.prompt||'').trim())]].filter(([,,value])=>value||o.preview).map(([label,key,value])=>line(label,key,value)).join('');
+    return {frame:PLAIN,top:header+heading+VIDEO_SLOT+view+(notes?'<div style="margin:18px 0 0;text-align:center;">'+notes+'</div>':''),footer:finis(draft,t,o,'CLEAR SKIES'),
+      chapter:'font-family:'+titleFont(draft)+';font-size:21px;font-weight:600;font-style:normal;line-height:1.5;text-align:center;color:'+t.ink+';margin:0;overflow-wrap:anywhere;'};
+  }
+
+  const DESIGNS={news,music,diary,cinema,journey,plate,theatre,casefile,envelope,starchart};
   function pieces(draft,t,image,options={}){
     const design=DESIGNS[draft.layoutType]||news,o={preview:!!options.preview};
     const result=design(draft,t,image,o);
@@ -314,6 +344,7 @@
   function chapterTitleStyle(draft,t){return (DESIGNS[draft.layoutType]||news)(draft,t,'',{preview:false}).chapter;}
   function chapterLabelHTML(draft,titleHTML,number,t){
     if(draft.layoutType==='theatre')return '<span aria-hidden="true" style="display:inline-block;margin:0 0 2px;vertical-align:middle;'+caps(10,t.accent,'letter-spacing:4px;line-height:1.6;')+'">ACT '+roman(number)+'</span><br>'+titleHTML;
+    if(draft.layoutType==='starchart')return '<span aria-hidden="true" style="display:inline-block;margin:0 0 2px;vertical-align:middle;'+caps(10,t.accent,'letter-spacing:4px;line-height:1.6;')+'">&#10022; OBSERVATION '+roman(number)+' &#10022;</span><br>'+titleHTML;
     if(draft.layoutType==='casefile')return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;'+caps(10,t.accent,'letter-spacing:3px;')+'">STATEMENT '+roman(number)+'.</span>'+titleHTML;
     if(draft.layoutType!=='journey')return titleHTML;
     return '<span aria-hidden="true" style="display:inline-block;margin:0 12px 0 0;vertical-align:baseline;font-family:'+LATIN_SERIF+';font-size:12px;font-weight:400;font-style:normal;letter-spacing:2px;color:'+t.accent+';">ENTRY '+roman(number)+'.</span>'+titleHTML;
