@@ -305,7 +305,7 @@
     /* The words inside the dial stay fixed so a long paper name never spills out of the circle. */
     const dial='<div style="margin:18px 0;text-align:center;"><div style="display:inline-block;width:250px;height:250px;box-sizing:border-box;padding:7px;border:1px solid '+t.line+';border-radius:50%;vertical-align:top;">'
       +'<div style="height:234px;box-sizing:border-box;padding:0;border:1px solid '+t.accent+';border-radius:50%;text-align:center;">'
-      +'<table style="width:100%;height:232px;border-collapse:collapse;border:0;margin:0;"><tbody><tr style="border:0;"><td style="border:0;padding:0 16px;text-align:center;vertical-align:middle;">'
+      +'<table style="width:100%;height:232px;border-collapse:collapse;border:0;margin:0;"><tbody><tr style="border:0;"><td style="border:0;padding:8px 16px 0;text-align:center;vertical-align:middle;">'
       +'<div style="'+caps(9,t.muted,'letter-spacing:3px;white-space:nowrap;')+'">CHART No. <span'+field(o,'issue')+'>'+(has(draft.issue)?esc(String(draft.issue).trim().slice(0,8)):'I')+'</span></div>'
       +'<div style="margin:2px 0 0;font-family:'+LATIN_SERIF+';font-size:32px;font-weight:400;font-style:italic;letter-spacing:0;line-height:1.15;color:'+t.ink+';white-space:nowrap;">FOG &amp; INK</div>'
       +'<div'+field(o,'date')+' style="margin:6px 0 0;font-family:'+LATIN_SERIF+';font-size:12px;font-style:italic;line-height:1.6;color:'+t.muted+';overflow-wrap:anywhere;">'+esc(String(draft.date||'').replace(/\s+/g,' ').trim().slice(0,24))+'</div>'
