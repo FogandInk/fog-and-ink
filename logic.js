@@ -2499,7 +2499,9 @@ akFiammetta:{"name":"피아메타","note":"붉은 주황 머리·검은 장비·
     for(const name of ['쁘띠플래닛'])if(series.has(name)){const items=series.get(name);series.delete(name);series.set(name,items);}
     return Array.from(series.values()).flat();
   }
-  function paletteCategory(key){return key==='transparent'||key==='custom'?'커스텀 팔레트':PALETTES[key]?.category|| (PALETTES[key]?.sourceURL?'브랜드 팔레트 1':isDarkColor(THEMES[key]?.bg||'#ffffff')?'다크 모드':'라이트 모드');}
+  /* Light and dark palettes added after the original set live in their own B shelves; the originals are A. */
+  const MODE_B_PALETTES=new Set(["celadonCinnabar", "butterPrussian", "coralPostcard", "forgetMeNot", "mushroomViolet", "chCocoaCream", "chMintGlass", "chSunsetLetter", "chLimeSlate", "chKhakiField", "morningMilk", "figJam", "tangerineDiary", "harborMist", "cherryPost", "barleyTea", "greenGrapeSoda", "apothecary", "oldMap", "snowMorning", "burgundyStage", "petrolCoral", "prussianSaffron", "pineCandle", "stormLilac", "chOxbloodEmber", "chHarborNight", "chSaddleLeather", "chPlumRose", "chIndigoLantern", "lighthouseKeeper", "inkGoldLeaf", "nightGreenhouse", "midnightPostOffice", "snowyForest", "aurora", "raspberryJazz", "lateNightRadio", "seaCable", "winterRose"]);
+  function paletteCategory(key){const category=key==='transparent'||key==='custom'?'커스텀 팔레트':PALETTES[key]?.category|| (PALETTES[key]?.sourceURL?'브랜드 팔레트 1':isDarkColor(THEMES[key]?.bg||'#ffffff')?'다크 모드':'라이트 모드');return category==='라이트 모드'||category==='다크 모드'?category+(MODE_B_PALETTES.has(key)?' B':' A'):category;}
   function theme(paper,transparentInk,custom={}){
     if(paper==='custom'){const bg=colorHex(custom.customBg,'#efe7db'),ink=colorHex(custom.customInk,'#2a2420'),accent=colorHex(custom.customAccent,'#6a4b3a'),quote=mixColor(bg,accent,.09),thoughtAccent=colorHex(custom.customThought,readableColor(mixColor(accent,ink,.65),[bg,quote],isDarkColor(bg)?'#ffffff':'#211e1c')),line=colorHex(custom.customLine,mixColor(bg,ink,.3));return {bg,ink,accent,thoughtAccent,muted:mixColor(bg,ink,.66),line,quote,quoteLine:mixColor(bg,accent,.32)};}
     if(paper==='transparent'){

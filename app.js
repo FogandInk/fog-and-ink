@@ -258,14 +258,14 @@ for(const [key,palette]of Object.entries(FogLogic.PALETTES))if(!$('paper').query
   const category=FogLogic.paletteCategory(key),group=$('paper').querySelector(`optgroup[label="${category}"]`);
   const option=document.createElement('option');option.value=key;option.textContent=palette.series?palette.series+' · '+palette.name:palette.name;group.appendChild(option);
 }
-const PALETTE_GROUPS=['라이트 모드','다크 모드','브랜드 팔레트 1','브랜드 팔레트 2','캐릭터 팔레트','즐겨찾기 팔레트','커스텀 팔레트'];
+const PALETTE_GROUPS=['라이트 모드 A','라이트 모드 B','다크 모드 A','다크 모드 B','브랜드 팔레트 1','브랜드 팔레트 2','캐릭터 팔레트','즐겨찾기 팔레트','커스텀 팔레트'];
 const paperOptions=Array.from($('paper').options,option=>({key:option.value,label:option.textContent}));
 const FAVORITE_PALETTES_KEY='fog-and-ink-favorite-palettes-v1';
 function readFavoritePalettes(){
   try{const value=JSON.parse(localStorage.getItem(FAVORITE_PALETTES_KEY)||'[]');return Array.isArray(value)?[...new Set(value.filter(key=>typeof key==='string'&&Object.hasOwn(FogLogic.THEMES,key)))]:[];}catch{return [];}
 }
 let favoritePalettes=readFavoritePalettes();
-const rememberedPalettes={'라이트 모드':'ivory','다크 모드':'dark','브랜드 팔레트 1':'naver','브랜드 팔레트 2':'windows95','캐릭터 팔레트':'kuugaUltimate','커스텀 팔레트':'custom'};
+const rememberedPalettes={'라이트 모드 A':'ivory','라이트 모드 B':'celadonCinnabar','다크 모드 A':'dark','다크 모드 B':'burgundyStage','브랜드 팔레트 1':'naver','브랜드 팔레트 2':'windows95','캐릭터 팔레트':'kuugaUltimate','커스텀 팔레트':'custom'};
 let activePaletteCategory=FogLogic.paletteCategory(draft.paper);
 function renderPalettePicker(){
   if(activePaletteCategory!=='즐겨찾기 팔레트')activePaletteCategory=FogLogic.paletteCategory(draft.paper);
