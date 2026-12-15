@@ -114,7 +114,7 @@
   const search=make('input',{id:'ui-palette-search',type:'search',placeholder:'팔레트 이름 또는 작품 검색',autocomplete:'off'});
   const searchLabel=make('label',{for:search.id},'팔레트 검색'),searchNote=make('p',{class:'ui-search-status',role:'status','aria-live':'polite'});
   const paletteFields=byId('palette-settings').querySelector('.field-group');const COLOR_FAMILIES=[['검정','#1f1e1d'],['흰색','#f7f4ec'],['회색','#9d9c98'],['갈색','#7b5638'],['빨강','#b8433a'],['주황','#df8a45'],['노랑','#e6c653'],['초록','#5f9660'],['청록','#3b9895'],['파랑','#4370c0'],['보라','#8560b5'],['분홍','#e59bb4']];
-  const colorFilter=make('div',{class:'ui-color-filter',role:'group','aria-label':'바탕색으로 팔레트 찾기'});
+  const colorFilter=make('div',{class:'ui-color-filter',role:'group','aria-label':'분위기 색으로 팔레트 찾기'});
   for(const [name,swatch]of COLOR_FAMILIES){
     const chip=make('button',{type:'button',class:'ui-color-chip','data-color':name,'aria-pressed':'false'});
     const dot=make('span',{class:'ui-color-dot','aria-hidden':'true'});dot.style.background=swatch;chip.append(dot,document.createTextNode(name));
@@ -122,24 +122,27 @@
     colorFilter.append(chip);
   }
   paletteFields.prepend(searchLabel,search,colorFilter,searchNote);
-  /* Colour families come from each palette's paper colour in CIE LCh, so new palettes sort themselves.
-     Tinted near-black or near-white papers also join their hue (a navy night page is both 검정 and 파랑). */
+  /* Colour families describe a palette's overall mood, not just its paper: every colour votes for its hue
+     (weighted by chroma and by how much of the page it covers). Palettes whose colours stay quiet count as
+     black, white or grey by their paper, and also join their faint hue; a strong second hue joins too. */
   const familyCache=new Map();
+  const toLch=hex=>{
+    const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},[r,g,bl]=[1,3,5].map(i=>lin(parseInt(hex.slice(i,i+2),16)));
+    const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=f((r*.4124+g*.3576+bl*.1805)/.95047),Y=f(r*.2126+g*.7152+bl*.0722),Z=f((r*.0193+g*.1192+bl*.9505)/1.08883);
+    const a=500*(X-Y),b2=200*(Y-Z);return [116*Y-16,Math.hypot(a,b2),(Math.atan2(b2,a)*180/Math.PI+360)%360];
+  };
+  const hueFamily=(l,c,h)=>{if(h>=40&&h<100&&(l<48||(c<25&&l<75)))return '갈색';if(h>=330||h<20)return l>=55?'분홍':'빨강';if(h<48)return l>=72&&c<40?'분홍':'빨강';return h<70?'주황':h<105?'노랑':h<165?'초록':h<225?'청록':h<295?'파랑':'보라';};
   function paletteFamilies(key){
     if(familyCache.has(key))return familyCache.get(key);
-    const bg=String(FogLogic.THEMES[key]?.bg||'');let result=[];
-    if(/^#[0-9a-f]{6}$/i.test(bg)){
-      const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},[r,g,bl]=[1,3,5].map(i=>lin(parseInt(bg.slice(i,i+2),16)));
-      const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=f((r*.4124+g*.3576+bl*.1805)/.95047),Y=f(r*.2126+g*.7152+bl*.0722),Z=f((r*.0193+g*.1192+bl*.9505)/1.08883);
-      const l=116*Y-16,a=500*(X-Y),b2=200*(Y-Z),c=Math.hypot(a,b2),h=(Math.atan2(b2,a)*180/Math.PI+360)%360;
-      const hue=h>=35&&h<100&&(l<55||(c<22&&l<82))?'갈색':h>=345||h<45?(l>=70?'분홍':'빨강'):h<75?'주황':h<105?'노랑':h<165?'초록':h<225?'청록':h<295?'파랑':'보라';
-      /* Warm creams read as white paper, so yellow, orange and brown tints need more colour than cool or pink tints to join their hue. */
-      if(c<(['노랑','주황','갈색'].includes(hue)?10:4))result=[l>=86?'흰색':l<=26?'검정':'회색'];
-      else{
-        if(l<=26&&c<=18)result.push('검정');if(l>=86&&c<=13)result.push('흰색');if(c<12&&l>26&&l<86)result.push('회색');
-        result.push(hue);
-      }
+    const t=FogLogic.THEMES[key]||{},isHex=v=>/^#[0-9a-f]{6}$/i.test(v||''),votes={};let paper=null;
+    for(const [hex,weight]of [[t.bg,1.2],[t.dialogueAccent||t.accent,1],[t.thoughtAccent,.7],[t.line,.5],[t.ink,.3]]){
+      if(!isHex(hex))continue;const [l,c,h]=toLch(hex);if(hex===t.bg)paper=l;if(c<6)continue;
+      const name=hueFamily(l,c,h);votes[name]=(votes[name]||0)+Math.min(c,60)*weight;
     }
+    const ranked=Object.entries(votes).sort((x,y)=>y[1]-x[1]),neutral=paper==null?'회색':paper<=30?'검정':paper>=85?'흰색':'회색';
+    let result;
+    if(!ranked.length||ranked[0][1]<30)result=ranked.length&&ranked[0][1]>=12?[neutral,ranked[0][0]]:[neutral];
+    else{result=[ranked[0][0]];if(ranked[1]&&ranked[1][1]>=ranked[0][1]*.75)result.push(ranked[1][0]);}
     familyCache.set(key,result);return result;
   }
   const gallery=byId('palette-gallery');
@@ -167,7 +170,7 @@
     for(const button of gallery.querySelectorAll('.ui-search-shortcut')){
       button.hidden=!query||!!color||!button.textContent.toLocaleLowerCase().includes(query);if(!button.hidden)count++;
     }
-    searchNote.textContent=color?(count?count+'개의 '+color+' 계열 팔레트 · 바탕색 기준'+(query?' · 검색어 포함':''):(query?'검색어와 '+color+' 계열에 함께 맞는 팔레트가 없습니다.':color+' 계열 바탕의 팔레트가 없습니다.')):query?(count?count+'개의 팔레트 · 전체 분류에서 검색':'검색 결과가 없습니다. 다른 이름이나 작품명을 입력하세요.'):'모든 분류에서 팔레트 이름과 작품명을 검색합니다.';
+    searchNote.textContent=color?(count?count+'개의 '+color+' 분위기의 팔레트'+(query?' · 검색어 포함':''):(query?'검색어와 '+color+' 분위기에 함께 맞는 팔레트가 없습니다.':color+' 분위기의 팔레트가 없습니다.')):query?(count?count+'개의 팔레트 · 전체 분류에서 검색':'검색 결과가 없습니다. 다른 이름이나 작품명을 입력하세요.'):'모든 분류에서 팔레트 이름과 작품명을 검색합니다.';
     previousSearch=active?query+'|'+color:'';
   }
   search.addEventListener('input',filterPalettes);
