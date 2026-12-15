@@ -274,7 +274,7 @@ function renderPalettePicker(){
   if(select.dataset.category!==activePaletteCategory){select.replaceChildren(...options.map(({key,label})=>{const option=document.createElement('option');option.value=key;option.textContent=label;return option;}));select.dataset.category=activePaletteCategory;}
   select.value=draft.paper;select.hidden=true;document.querySelector('label[for="paper"]').hidden=true;
   $('palette-category-switch').querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.category===activePaletteCategory)));
-  const searching=!!$('ui-palette-search')?.value.trim()||!!$('ui-palette-search')?.dataset.color;
+  const searching=!!$('ui-palette-search')?.value.trim();
   $('palette-gallery').querySelectorAll('[data-category]').forEach(element=>element.hidden=searching?element.dataset.category==='즐겨찾기 팔레트':element.dataset.category!==activePaletteCategory);
   const characterCategory=!searching&&activePaletteCategory==='캐릭터 팔레트',customCategory=!searching&&activePaletteCategory==='커스텀 팔레트',panel=$('palette-gallery-panel'),characterGallery=$('character-palette-gallery'),gallery=$('palette-gallery');
   characterGallery.hidden=!characterCategory;panel.hidden=characterCategory||customCategory;panel.open=true;

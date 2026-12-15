@@ -113,38 +113,7 @@
   }
   const search=make('input',{id:'ui-palette-search',type:'search',placeholder:'팔레트 이름 또는 작품 검색',autocomplete:'off'});
   const searchLabel=make('label',{for:search.id},'팔레트 검색'),searchNote=make('p',{class:'ui-search-status',role:'status','aria-live':'polite'});
-  const paletteFields=byId('palette-settings').querySelector('.field-group');const COLOR_FAMILIES=[['검정','#1f1e1d'],['흰색','#f7f4ec'],['회색','#9d9c98'],['갈색','#7b5638'],['빨강','#b8433a'],['주황','#df8a45'],['노랑','#e6c653'],['초록','#5f9660'],['청록','#3b9895'],['파랑','#4370c0'],['보라','#8560b5'],['분홍','#e59bb4']];
-  const colorFilter=make('div',{class:'ui-color-filter',role:'group','aria-label':'분위기 색으로 팔레트 찾기'});
-  for(const [name,swatch]of COLOR_FAMILIES){
-    const chip=make('button',{type:'button',class:'ui-color-chip','data-color':name,'aria-pressed':'false'});
-    const dot=make('span',{class:'ui-color-dot','aria-hidden':'true'});dot.style.background=swatch;chip.append(dot,document.createTextNode(name));
-    chip.addEventListener('click',()=>{search.dataset.color=search.dataset.color===name?'':name;for(const other of colorFilter.children)other.setAttribute('aria-pressed',String(other.dataset.color===search.dataset.color));filterPalettes();});
-    colorFilter.append(chip);
-  }
-  paletteFields.prepend(searchLabel,search,colorFilter,searchNote);
-  /* Colour families describe a palette's overall mood, not just its paper: every colour votes for its hue
-     (weighted by chroma and by how much of the page it covers). Palettes whose colours stay quiet count as
-     black, white or grey by their paper, and also join their faint hue; a strong second hue joins too. */
-  const familyCache=new Map();
-  const toLch=hex=>{
-    const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},[r,g,bl]=[1,3,5].map(i=>lin(parseInt(hex.slice(i,i+2),16)));
-    const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=f((r*.4124+g*.3576+bl*.1805)/.95047),Y=f(r*.2126+g*.7152+bl*.0722),Z=f((r*.0193+g*.1192+bl*.9505)/1.08883);
-    const a=500*(X-Y),b2=200*(Y-Z);return [116*Y-16,Math.hypot(a,b2),(Math.atan2(b2,a)*180/Math.PI+360)%360];
-  };
-  const hueFamily=(l,c,h)=>{if(h>=40&&h<100&&(l<48||(c<25&&l<75)))return '갈색';if(h>=330||h<20)return l>=55?'분홍':'빨강';if(h<48)return l>=72&&c<40?'분홍':'빨강';return h<70?'주황':h<105?'노랑':h<165?'초록':h<225?'청록':h<295?'파랑':'보라';};
-  function paletteFamilies(key){
-    if(familyCache.has(key))return familyCache.get(key);
-    const t=FogLogic.THEMES[key]||{},isHex=v=>/^#[0-9a-f]{6}$/i.test(v||''),votes={};let paper=null;
-    for(const [hex,weight]of [[t.bg,1.2],[t.dialogueAccent||t.accent,1],[t.thoughtAccent,.7],[t.line,.5],[t.ink,.3]]){
-      if(!isHex(hex))continue;const [l,c,h]=toLch(hex);if(hex===t.bg)paper=l;if(c<6)continue;
-      const name=hueFamily(l,c,h);votes[name]=(votes[name]||0)+Math.min(c,60)*weight;
-    }
-    const ranked=Object.entries(votes).sort((x,y)=>y[1]-x[1]),neutral=paper==null?'회색':paper<=30?'검정':paper>=85?'흰색':'회색';
-    let result;
-    if(!ranked.length||ranked[0][1]<30)result=ranked.length&&ranked[0][1]>=12?[neutral,ranked[0][0]]:[neutral];
-    else{result=[ranked[0][0]];if(ranked[1]&&ranked[1][1]>=ranked[0][1]*.75)result.push(ranked[1][0]);}
-    familyCache.set(key,result);return result;
-  }
+  const paletteFields=byId('palette-settings').querySelector('.field-group');paletteFields.prepend(searchLabel,search,searchNote);
   const gallery=byId('palette-gallery');
   for(const [key,name]of [['custom','커스텀 · 색 지정 지면'],['transparent','커스텀 · 투명 지면']]){
     const button=make('button',{type:'button',class:'ui-search-shortcut','data-category':'커스텀 팔레트'},name);
@@ -152,26 +121,26 @@
   }
   let previousSearch='';const seriesOpen=new Map();
   function filterPalettes(){
-    const query=search.value.trim().toLocaleLowerCase(),color=search.dataset.color||'',active=!!query||!!color;let count=0;
-    renderPalettePicker();paletteFields.classList.toggle('is-searching',active);
+    const query=search.value.trim().toLocaleLowerCase();let count=0;
+    renderPalettePicker();paletteFields.classList.toggle('is-searching',!!query);
     for(const card of gallery.querySelectorAll('.palette-card-wrap')){
-      const text=(card.textContent+' '+(card.closest('[data-series]')?.dataset.series||'')+' '+card.dataset.category).toLocaleLowerCase(),match=(!query||text.includes(query))&&(!color||paletteFamilies(card.querySelector('[data-paper]')?.dataset.paper).includes(color));
+      const text=(card.textContent+' '+(card.closest('[data-series]')?.dataset.series||'')+' '+card.dataset.category).toLocaleLowerCase(),match=!query||text.includes(query);
       card.classList.toggle('ui-search-miss',!match);if(match&&!card.closest('#favorite-palette-list'))count++;
     }
     for(const series of gallery.querySelectorAll('.palette-series')){
-      if(active&&!previousSearch)seriesOpen.set(series,series.open);
-      const hasMatch=!!series.querySelector('.palette-card-wrap:not(.ui-search-miss)');series.classList.toggle('ui-search-miss',active&&!hasMatch);
-      if(active&&hasMatch)series.open=true;else if(!active&&previousSearch&&seriesOpen.has(series))series.open=seriesOpen.get(series);
+      if(query&&!previousSearch)seriesOpen.set(series,series.open);
+      const hasMatch=!!series.querySelector('.palette-card-wrap:not(.ui-search-miss)');series.classList.toggle('ui-search-miss',!!query&&!hasMatch);
+      if(query&&hasMatch)series.open=true;else if(!query&&previousSearch&&seriesOpen.has(series))series.open=seriesOpen.get(series);
     }
     for(const heading of gallery.querySelectorAll('.palette-gallery-heading')){
       const hasMatch=Array.from(gallery.querySelectorAll('.palette-card-wrap:not(.ui-search-miss)')).some(card=>card.dataset.category===heading.dataset.category&&!card.closest('#favorite-palette-list'));
-      heading.classList.toggle('ui-search-miss',active&&!hasMatch);
+      heading.classList.toggle('ui-search-miss',!!query&&!hasMatch);
     }
     for(const button of gallery.querySelectorAll('.ui-search-shortcut')){
-      button.hidden=!query||!!color||!button.textContent.toLocaleLowerCase().includes(query);if(!button.hidden)count++;
+      button.hidden=!query||!button.textContent.toLocaleLowerCase().includes(query);if(!button.hidden)count++;
     }
-    searchNote.textContent=color?(count?count+'개의 '+color+' 분위기의 팔레트'+(query?' · 검색어 포함':''):(query?'검색어와 '+color+' 분위기에 함께 맞는 팔레트가 없습니다.':color+' 분위기의 팔레트가 없습니다.')):query?(count?count+'개의 팔레트 · 전체 분류에서 검색':'검색 결과가 없습니다. 다른 이름이나 작품명을 입력하세요.'):'모든 분류에서 팔레트 이름과 작품명을 검색합니다.';
-    previousSearch=active?query+'|'+color:'';
+    searchNote.textContent=query?(count?count+'개의 팔레트 · 전체 분류에서 검색':'검색 결과가 없습니다. 다른 이름이나 작품명을 입력하세요.'):'모든 분류에서 팔레트 이름과 작품명을 검색합니다.';
+    previousSearch=query;
   }
   search.addEventListener('input',filterPalettes);
   byId('palette-category-switch').addEventListener('click',filterPalettes);
