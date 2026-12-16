@@ -169,7 +169,7 @@
     const size=num(draft.journeyMastheadSize,12,100,18),lh=L().mastheadSettings(draft).mastheadLineHeight;
     const header=table([
       cell('<div'+field(o,'paperName')+' style="font-family:'+LATIN_SERIF+';font-size:'+size+'px;font-weight:600;line-height:'+lh+';letter-spacing:.5px;color:'+t.ink+';overflow-wrap:anywhere;">'+(has(draft.paperName)?lines(draft.paperName):'&nbsp;')+'</div>','vertical-align:bottom;text-align:left;padding:0 12px 6px 0;'),
-      cell('A TRAVELLER&#39;S JOURNAL','width:1%;white-space:nowrap;vertical-align:bottom;text-align:right;padding:0 0 8px;'+caps(9,t.muted,'letter-spacing:3px;'))
+      cell('A&nbsp;TRAVELLER&#39;S&nbsp;JOURNAL','width:200px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;vertical-align:bottom;text-align:right;padding:0 0 8px;'+caps(9,t.muted,'letter-spacing:3px;'))
     ])+hair(t,'0');
     const ledgerCell=(label,key,value,index)=>cell('<div style="'+caps(9,t.muted)+'">'+label+'</div><div'+field(o,key)+' style="margin:1px 0 0;font-family:'+LATIN_SERIF+';font-size:13px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:33.333%;padding:8px 10px;text-align:center;'+(index?'border-left:1px solid '+t.line+';':''));
     const ledger=hasFolio(draft)?table([ledgerCell('DATE','date',lines(draft.date),0),ledgerCell('PLACE','location',lines(draft.location),1),ledgerCell('ENTRY No.','issue',lines(draft.issue),2)],'margin:22px 0 0;border-top:3px double '+t.line+';border-bottom:1px solid '+t.line+';'):'';
