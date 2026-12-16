@@ -248,7 +248,7 @@
       +'<div style="display:inline-block;vertical-align:middle;width:100%;max-width:'+Math.max(200,contentWidth(draft)-stampRoom-8)+'px;box-sizing:border-box;margin:0;padding:0 12px 0 0;">'+head+'</div>'
       +'<div style="display:inline-block;vertical-align:middle;width:'+stampRoom+'px;box-sizing:border-box;margin:0;padding:8px 0;text-align:left;">'+stamp+'</div>'
       +'</div>'+double(t,'14px 0 0');
-    const box=(label,key,value,width)=>cell('<div style="'+caps(8,t.muted,'letter-spacing:1.5px;')+'">'+label+'</div><div'+(key?field(o,key):'')+' style="font-family:'+LATIN_SERIF+';font-size:14px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:'+width+';padding:8px 10px;border:1px solid '+t.line+';');
+    const box=(label,key,value,width)=>cell('<div style="'+caps(8,t.muted,'letter-spacing:1px;')+'">'+label+'</div><div'+(key?field(o,key):'')+' style="font-family:'+LATIN_SERIF+';font-size:14px;line-height:1.7;color:'+t.ink+';overflow-wrap:anywhere;">'+(value||'—')+'</div>','width:'+width+';padding:8px 7px;border:1px solid '+t.line+';');
     const facts=table([box('DATE OF INCIDENT','date',lines(draft.date),'34%'),box('PLACE','location',lines(draft.location),'33%'),box('FILED BY','authorName',esc(name),'33%')],'margin:16px 0 0;');
     const matter='<div style="margin:24px 0 0;">'
       +'<div style="'+caps(10,t.accent,'letter-spacing:3px;overflow-wrap:anywhere;')+'">'+(has(draft.storyLabel)?'<span'+field(o,'storyLabel')+'>'+lines(draft.storyLabel)+'</span>':'IN THE MATTER OF')+'</div>'
